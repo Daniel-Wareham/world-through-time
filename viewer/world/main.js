@@ -1,3 +1,4 @@
+import { home } from './hierarchy.js';
 import { indexAffiliations } from './empires.js';
 import { bridgePreview } from './preview.js';
 import { bounds, desktop, exportRows, displayLength, unitSize } from './sizing.js';
@@ -106,7 +107,10 @@ async function start() {
     // the first active colony can take over from the home history.
     function rebind(item) {
       const preset = item.group?.preset;
-      const retained = preset && cat.entries.find((e) => e.group?.preset === preset);
+      const siblings = preset ? cat.entries.filter((e) => e.group?.preset === preset) : [];
+      const retained =
+        siblings.find((e) => e.group.section === item.group.section) ||
+        (!item.group?.section && siblings.find((e) => e.group.section === home));
       return retained || cat.byId[item.rows.find((r) => r[1] <= t && t <= r[2])?.[0] ?? item.key];
     }
     if (selected) selected = rebind(selected);

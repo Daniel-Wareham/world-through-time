@@ -1,3 +1,4 @@
+import { releaseSingles } from './hierarchy.js';
 import { grouping } from './group-editor.js';
 import {
   defaultSettings,
@@ -224,6 +225,7 @@ export function preferences(data, apply) {
       if (index !== null) {
         const g = {
           preset: draft.groups[index]?.preset,
+          own: draft.groups[index]?.own?.filter((name) => members.has(name)),
           name: $('groupName').value.trim(),
           on: draft.groups[index]?.on ?? true,
           members: [...members],
@@ -236,8 +238,10 @@ export function preferences(data, apply) {
         main(Math.max(0, index));
         return;
       }
-      validate(draft.groups, names);
-      saved = draft;
+      const groups = structuredClone(draft.groups);
+      groups.forEach(releaseSingles);
+      validate(groups, names);
+      saved = { ...draft, groups };
       try {
         localStorage.setItem(key, JSON.stringify({ ...saved, century: null }));
       } catch {}

@@ -132,15 +132,16 @@
         <div class="row"><h3 id="groupTitle"></h3><div class="spacer"></div><button type="button" id="editGroup" class="line">Edit</button></div>
         <small id="groupSummary" aria-live="polite"></small>
         <div class="row" id="groupModes">
-          <button type="button" id="groupOff">Separate</button>
-          <button type="button" id="groupHome">Home states</button>
           <button type="button" id="groupAll">Whole empire</button>
+          <button type="button" id="groupBranches">By region</button>
+          <button type="button" id="groupHome">Home only</button>
+          <button type="button" id="groupOff">Separate</button>
         </div>
         <label id="romeOption" class="row"><input type="checkbox" id="joinRome">Combine Eastern and Western Rome</label>
         <div id="groupSections"></div>
       </div>
     </div>
-    <small id="groupHint">Checked records share one colour and mesh. Unchecked records stay separate.</small>
+    <small id="groupHint"></small>
   </div>
   <div id="editor" class="scroll" hidden>
     <label class="field">Group name<input id="groupName" maxlength="70" autocomplete="off"></label>
@@ -182,10 +183,10 @@
 <dialog id="about">
  <div class="row"><h2>Reading the atlas</h2><button data-dismiss data-icon="close" title="Close"></button></div>
  <p>Time runs upwards by default. Set the height of a century with the slider or type a value. Changing views resets the scale to Auto. Change print units in Settings. View limits crops the map and years together or separately. The plane cuts the model at the end of the selected year. Click the year to type a date. Arrow keys step through years, and Space plays the timeline. Drag to orbit, right-drag to pan, and scroll or pinch to zoom.</p>
- <p>Pick a territory on the map, sculpture or list. Choose Compare and select a second history to isolate the pair. Click the second name to switch the download target. Search includes all years. Isolate frames its entire history and adjusts the vertical scale. Each European empire starts with all its listed territories grouped. In Settings, open Political groupings to select individual territories, limit an empire to its home states or separate Eastern and Western Rome. Dates show the first and last records and can include gaps. Groupings are editable interpretations.</p>
+ <p>Pick a territory on the map, sculpture or list. Choose Compare and select a second history to isolate the pair. Click the second name to switch the download target. Search includes all years. Isolate frames its entire history and adjusts the vertical scale. Each European empire starts with all its listed territories grouped. In Settings, open Political groupings to give regions or periods their own meshes, edit individual records or separate Eastern and Western Rome. Dates show the first and last records and can include gaps. Groupings are editable interpretations.</p>
  <p>Choose a map preview in Settings. North Pole and South Pole use Lambert azimuthal equal-area maps. Shapes are most accurate near the chosen pole and stretch along the outer rim. Pacific-centred Plate Carrée cuts at Greenwich. Interrupted sinusoidal divides the map into six lobes. Pieces on opposite sides of a cut remain separate, like islands. Optional bridges can span long distances. Web Mercator stops near 85° north and south.</p>
  <p>Turn on Island bridges to isolate the selection and see its connecting bars in gold. The slice reveals bars as time passes. In Download mesh, select Preview in 3D to try a different thickness, period or scale. Gold is a preview colour only.</p>
- <p>China spans 2100 BC to AD 2024. For 1279–1293 the atlas gives only a Mongol Empire outline. The China preset estimates early Yuan territory by intersecting that outline with the first mapped Yuan territory in 1294. Removing Yuan returns that area to the Mongol Empire. Republic of China (Taiwan) is included by default from 1950. Uncheck it in China’s From 1912 section to show it separately.</p>
+ <p>China spans 2100 BC to AD 2024. For 1279–1293 the atlas gives only a Mongol Empire outline. The China preset estimates early Yuan territory by intersecting that outline with the first mapped Yuan territory in 1294. Removing Yuan returns that area to the Mongol Empire. Republic of China (Taiwan) is included by default from 1950. Expand From 1912 and choose Separate for Taiwan to show it on its own.</p>
  <p>The atlas uses all 12,869 POLITY records from Cliopatria v0.2.2, covering 1,594 names and 508 start dates. Parenthesised collections can overlap other political units. Blank space means no displayed coverage. Borders are approximate, especially in antiquity. The atlas holds each mapped boundary for its recorded interval. As in the original models, the first and last Roman outlines extend to 753 BC and AD 476, and Carthage ends in 146 BC. There is no year zero.</p>
  <p>The world overview simplifies coastlines and omits small fragments. The map, isolated solids and exports use finer outlines. Export edges are buffered by 120–170 m to reduce tangencies. These models may overlap and have no mechanical clearance. Colours identify political histories. The chart counts visible identities, or shows recorded area in isolation. Simultaneous records may overlap.</p>
  <small>Adapted from <a href="https://github.com/Seshat-Global-History-Databank/cliopatria/tree/v0.2.2" target="_blank" rel="noopener">Cliopatria</a>, Bennett et al., Seshat Global History Databank, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Reprojected, generalised, grouped and extruded. Modern coastlines from Natural Earth. Built with Three.js, Earcut, Manifold and fflate.</small>

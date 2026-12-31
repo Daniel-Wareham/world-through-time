@@ -1,3 +1,4 @@
+import { partsOf } from './hierarchy.js';
 import { chinaMembers, migrateChina, taiwan } from './china.js';
 import { empires, empireMembers } from './empires.js';
 // Editable editorial selections. Parallel and rival regimes are included only
@@ -39,7 +40,7 @@ for (const [name, family] of Object.entries(empires)) {
   presets.push({ preset: name, name, on: true, members: empireMembers(family) });
 }
 
-const groupVersion = 4;
+const groupVersion = 5;
 
 // Upgrade the previous defaults once. Leave hand-picked subsets alone and
 // never take records that have been assigned to another active group.
@@ -73,7 +74,12 @@ function expandOldDefaults(groups) {
 
 export function displayGroup(g) {
   const family = empires[g.preset];
-  if (family && g.name === g.preset && g.members.some((m) => !family.home.includes(m)))
+  if (g.section) return g.name;
+  if (
+    family &&
+    (g.own?.some((m) => family.home.includes(m)) ||
+      (g.name === g.preset && g.members.some((m) => !family.home.includes(m))))
+  )
     return family.title + ' · combined';
   return g.name;
 }
@@ -111,6 +117,8 @@ export function startupGroups(groups, version = groupVersion) {
         restored.push(structuredClone(p));
     }
   if (version < 4) expandOldDefaults(restored);
+  // An explicit Separate choice is part of the saved hierarchy.
+  if (version >= 5) return restored;
   const assigned = new Set(restored.filter((g) => !g.preset && g.on).flatMap((g) => g.members));
   const defaults = restored.filter((g) => g.preset).sort((a, b) => Number(b.on) - Number(a.on));
   for (const g of defaults) {
@@ -199,6 +207,10 @@ const assigned = {
   'Roman Republic': 'c16842',
   Carthage: '167883',
   China: 'b94735',
+  'China · Northern and Southern dynasties': '487f7c',
+  'China · From 1912': '80699c',
+  'British Empire · Gulf affiliations': '926392',
+  'Dutch Empire · Africa': '408273',
   'Qing Dynasty': 'c24b39',
   'Mongol Empire': '815888',
   'United States of America': '3b7c92',
@@ -214,7 +226,7 @@ const assigned = {
   Canada: 'ba6643',
   'Ottoman Empire': '93744b',
 };
-function colour(name) {
+export function colour(name) {
   let n = 37;
   for (const ch of name) n = (Math.imul(n, 31) + ch.charCodeAt(0)) >>> 0;
   return '#' + (assigned[name] || swatches[n % swatches.length]);
@@ -228,10 +240,13 @@ export function validate(groups, names) {
     labels.add(normalize(g.name));
     if (!Array.isArray(g.members) || g.members.length < 2)
       throw new Error('Select at least two members for ' + g.name + ' or choose Separate.');
-    const label = normalize(displayGroup(g));
-    if (g.on && label !== normalize(g.name)) {
-      if (labels.has(label)) throw new Error('Choose a different group name for ' + g.name + '.');
+    const used = new Set();
+    for (const part of partsOf(g)) {
+      const label = normalize(displayGroup(part));
+      if (used.has(label) || (label !== normalize(g.name) && labels.has(label)))
+        throw new Error('Choose a different group name for ' + displayGroup(part) + '.');
       labels.add(label);
+      used.add(label);
     }
     for (const m of g.members) {
       if (!names.includes(m)) throw new Error('Unknown polity: ' + m);
@@ -246,7 +261,9 @@ export function catalogue(data, settings) {
     byId = [],
     entries = [],
     defs = new Map();
-  for (const g of settings.groups) if (g.on) for (const member of g.members) defs.set(member, g);
+  for (const g of settings.groups)
+    for (const part of partsOf(g))
+      if (part.members.length >= 2) for (const member of part.members) defs.set(member, part);
   const [west, east] = romanGroups(settings.groups);
   const joined = (settings.joinRome ?? true) && west?.on && east?.on;
   if (joined) for (const member of east.members) defs.set(member, west);

@@ -1,4 +1,5 @@
-import { chinaSections } from './china.js';
+import { branches, branchName, partsOf, route } from './hierarchy.js';
+import { branchEditor } from './branch-editor.js';
 import { $, el } from './ui.js';
 import { presets, normalize, period, displayGroup, romanGroups } from './groups.js';
 import { affiliations, empires, empireMembers } from './empires.js';
@@ -11,19 +12,20 @@ const included = (g) => new Set(g.on ? g.members : []);
 // Keep the list of available records stable while the selection changes.
 // Extra members added in Edit also remain available after unticking them.
 function sections(g) {
-  const family = empires[g.preset];
-  const rows =
-    g.preset === 'China'
-      ? [...chinaSections]
-      : family
-        ? [['Home states', family.home], ...family.sections]
-        : [['Political identities', originals.get(g.preset)?.members || []]];
+  const rows = branches(g);
+  if (!rows.length) rows.push(['Political identities', originals.get(g.preset)?.members || []]);
   const known = new Set(rows.flatMap(([, ms]) => ms));
   const extra = [...new Set([...(g.extra || []), ...g.members])].filter((m) => !known.has(m));
   if (extra.length) rows.push([g.preset ? 'Added records' : 'Political identities', extra]);
   return rows.filter(([, ms]) => ms.length);
 }
 const pool = (g) => sections(g).flatMap(([, ms]) => ms);
+
+function independentSections(group, taken) {
+  return branches(group)
+    .map(([, names]) => names.filter((n) => !taken.has(n)))
+    .filter((names) => names.length >= 2);
+}
 
 export function grouping(data, edit) {
   const dates = new Map();
@@ -33,7 +35,8 @@ export function grouping(data, edit) {
     const [lo, hi] = dates.get(name) || [Infinity, -Infinity];
     dates.set(name, [Math.min(a, lo), Math.max(b, hi)]);
   }
-  let draft, current;
+  let draft, current, selectedSection;
+  const redraw = [];
   const range = (name) =>
     (current.preset === 'England and Britain' && affiliations[name]) ||
     (current.preset === 'China' && name === 'Yuan Dynasty' && [1279, dates.get(name)[1]]) ||
@@ -48,6 +51,7 @@ export function grouping(data, edit) {
     const all = pool(g);
     const extra = all.filter((n) => !defaults.includes(n));
     if (extra.length) g.extra = extra;
+    delete g.own;
     g.on = selection.size > 0;
     if (g.on) g.members = all.filter((m) => selection.has(m));
     else if (g.members.length < 2) g.members = defaults.length >= 2 ? defaults : all;
@@ -62,40 +66,69 @@ export function grouping(data, edit) {
     for (const button of $('groups').querySelectorAll('button')) {
       const g = draft.groups[+button.dataset.index];
       button.setAttribute('aria-pressed', g === current);
-      button.querySelector('small').textContent = g.on
-        ? g.members.length + ' / ' + pool(g).length
-        : 'Off';
+      const count = partsOf(g).filter((p) => p.members.length >= 2).length;
+      button.querySelector('small').textContent =
+        count > 1 ? count + ' groups' : g.on ? g.members.length + ' / ' + pool(g).length : 'Off';
     }
-    if (!current) return;
+    if (!current) {
+      $('groupHint').textContent = 'Try another group, region or member name.';
+      return;
+    }
     const selection = included(current),
       family = empires[current.preset];
-    const counts = selection.size + ' of ' + pool(current).length;
+    const tree = branches(current);
+    const parent = family ? 'Empire' : 'China';
+    const parts = partsOf(current).filter((p) => p.members.length >= 2);
+    const owners = new Map(parts.flatMap((p) => p.members.map((name) => [name, p])));
     const assigned = otherGroups(current);
-    const skipped = pool(current).filter((m) => assigned.has(m)).length;
-    $('groupHint').textContent = skipped
-      ? skipped === 1
-        ? 'One record belongs to another group. Uncheck it there to make it available here.'
-        : skipped +
-          ' records belong to other groups. Uncheck them there to make them available here.'
-      : 'Checked records share one colour and mesh. Unchecked records stay separate.';
-    let summary = 'Separate records';
-    if (selection.size === 1) summary = 'Select at least one more record to combine';
-    if (selection.size >= 2) {
-      const years = [...selection].map(range);
-      const custom = !same(selection, pool(current)) && !(family && same(selection, family.home));
-      summary =
-        (custom ? 'Custom · ' : '') +
-        counts +
-        ' grouped · ' +
-        period(Math.min(...years.map((r) => r[0])), Math.max(...years.map((r) => r[1])));
+    const available = pool(current).filter((n) => !assigned.has(n));
+    const regionalMembers = independentSections(current, assigned).flat();
+    const split =
+      selection.size && current.own?.length === selection.size && same(selection, regionalMembers);
+    const hint = $('groupHint');
+    if (tree.length) {
+      hint.replaceChildren(
+        el('b', parent),
+        ' joins sections in one mesh. ',
+        el('b', 'Own group'),
+        ' makes a section its own mesh. ',
+        el('b', 'Separate'),
+        ' keeps records individual. Expand a section to change a record. Groups need two members.',
+      );
+    } else {
+      hint.textContent =
+        'Checked records share a colour and mesh. Uncheck a record to show it separately or move it to another group.';
     }
+    for (const render of redraw) render(owners);
+    const years = [...owners.keys()].map(range);
+    let summary = tree.length
+      ? parts.length +
+        ' group' +
+        (parts.length === 1 ? '' : 's') +
+        ' · ' +
+        (available.length - owners.size) +
+        ' separate'
+      : selection.size === 1
+        ? 'Select at least one more record to combine'
+        : selection.size
+          ? selection.size + ' of ' + pool(current).length + ' grouped'
+          : 'Separate records';
+    if (years.length)
+      summary +=
+        ' · ' + period(Math.min(...years.map((r) => r[0])), Math.max(...years.map((r) => r[1])));
     $('groupSummary').textContent = summary;
-    $('groupSummary').title = selection.size >= 2 ? displayGroup(current) : '';
+    $('groupSummary').title = parts.map(displayGroup).join(' · ');
     $('groupOff').setAttribute('aria-pressed', !selection.size);
+    $('groupBranches').hidden = !tree.length;
+    $('groupBranches').textContent = family ? 'By region' : 'By period';
+    $('groupBranches').setAttribute('aria-pressed', !!split);
     $('groupHome').hidden = !family || family.home.length === 1;
-    $('groupHome').setAttribute('aria-pressed', !!family && same(selection, family.home));
+    $('groupHome').setAttribute(
+      'aria-pressed',
+      !!family && !current.own?.length && same(selection, family.home),
+    );
     $('groupAll').textContent = family ? 'Whole empire' : 'Group all';
-    $('groupAll').setAttribute('aria-pressed', same(selection, pool(current)));
+    $('groupAll').setAttribute('aria-pressed', !current.own?.length && same(selection, available));
     $('joinRome').checked = !!draft.joinRome;
     for (const input of $('groupSections').querySelectorAll('input')) {
       const members = input.choices;
@@ -108,17 +141,23 @@ export function grouping(data, edit) {
   function detail() {
     const panel = $('groupSections');
     panel.replaceChildren();
+    redraw.length = 0;
     $('groupDetail').hidden = !current;
     if (!current) return;
     $('groupTitle').textContent = title(current);
     const roman = romanGroups(draft.groups);
     $('romeOption').hidden = !roman.includes(current);
     $('joinRome').disabled = !roman.every(Boolean);
-    const query = normalize($('groupSearch').value);
+    const search = normalize($('groupSearch').value);
+    const query = [normalize(title(current)), normalize(current.name)].includes(search)
+      ? ''
+      : search;
     const taken = otherGroups(current);
     const available = (names) => names.filter((n) => !taken.has(n)).length >= 2;
     $('groupAll').disabled = !available(pool(current));
     $('groupHome').disabled = !available(empires[current.preset]?.home || []);
+    const tree = branches(current);
+    $('groupBranches').disabled = !tree.some(([, names]) => available(names));
     const box = (members) => {
       const input = el('input');
       input.type = 'checkbox';
@@ -134,12 +173,25 @@ export function grouping(data, edit) {
       return input;
     };
     for (const [label, names] of sections(current)) {
+      if (tree.length) {
+        redraw.push(
+          branchEditor(panel, current, label, names, {
+            taken,
+            range,
+            query,
+            refresh,
+            parent: empires[current.preset] ? 'Empire' : 'China',
+            canSplit: tree.some(([section]) => section === label),
+            open: selectedSection === label,
+          }),
+        );
+        continue;
+      }
       const block = el('section'),
         heading = el('label', '', 'sectionHead');
       const toggle = box(names);
       toggle.counter = el('small');
-      const core = label === 'Home states' ? ' · ' + current.name.replace(' · combined', '') : '';
-      heading.append(toggle, el('b', label + core), toggle.counter);
+      heading.append(toggle, el('b', label), toggle.counter);
       block.append(heading);
       for (const name of names) {
         const row = el('label', '', 'memberRow');
@@ -147,12 +199,7 @@ export function grouping(data, edit) {
         const note = taken.get(name);
         row.append(
           input,
-          el(
-            'span',
-            current.preset === 'China' && name === 'Yuan Dynasty'
-              ? 'Yuan Dynasty (1279–1293 estimated)'
-              : name,
-          ),
+          el('span', name),
           el('small', note ? 'In ' + note : period(...range(name))),
         );
         if (note) row.classList.add('taken');
@@ -162,7 +209,10 @@ export function grouping(data, edit) {
       panel.append(block);
     }
     panel.scrollTop = 0;
-    const match = panel.querySelector('.memberMatch');
+    const match =
+      panel.querySelector('.memberRow.memberMatch') ||
+      panel.querySelector('.memberMatch') ||
+      panel.querySelector('[aria-expanded=true]');
     if (match) panel.scrollTop = Math.max(0, match.offsetTop - panel.clientHeight / 3);
     refresh();
   }
@@ -190,7 +240,9 @@ export function grouping(data, edit) {
         if (
           q &&
           !match &&
-          !normalize([title(g), g.name, ...sections(g).map(([k]) => k)].join(' ')).includes(q)
+          !normalize(
+            [title(g), g.name, ...sections(g).map(([k]) => k + ' ' + branchName(g, k))].join(' '),
+          ).includes(q)
         )
           continue;
         if (!heading) out.append(el('div', section, 'category'));
@@ -203,6 +255,7 @@ export function grouping(data, edit) {
         b.append(name, el('small'));
         b.onclick = () => {
           current = g;
+          selectedSection = null;
           detail();
         };
         out.append(b);
@@ -210,7 +263,12 @@ export function grouping(data, edit) {
       }
     }
     if (!matches.length) out.append(el('p', 'No matching groups.'));
-    if (!matches.includes(current)) current = matches[0];
+    const exact =
+      q && matches.find((g) => [title(g), g.name].some((label) => normalize(label) === q));
+    if (exact || !matches.includes(current)) {
+      current = exact || matches[0];
+      selectedSection = null;
+    }
     detail();
     out.scrollTop = 0;
     out.querySelector('[aria-pressed=true]')?.scrollIntoView({ block: 'nearest' });
@@ -226,6 +284,12 @@ export function grouping(data, edit) {
     const available = members.filter((m) => !taken.has(m));
     if (available.length >= 2) assign(g, new Set(available));
   }
+  $('groupBranches').onclick = () => {
+    const taken = otherGroups(current);
+    assign(current, new Set());
+    for (const members of independentSections(current, taken)) route(current, members, 'own');
+    refresh();
+  };
   $('groupHome').onclick = () => {
     selectAvailable(current, empires[current.preset].home);
     refresh();
@@ -264,7 +328,9 @@ export function grouping(data, edit) {
     draft = settings;
     if (reset || index != null) $('groupSearch').value = '';
     if (reset) {
+      selectedSection = selected?.group?.section;
       current =
+        draft.groups.find((g) => g.preset && g.preset === selected?.group?.preset) ??
         draft.groups.find((g) => g.name === selected?.group?.name) ??
         draft.groups.find((g) => selected && pool(g).includes(selected.name)) ??
         draft.groups.find((g) => selected && normalize(title(g)) === normalize(selected.name)) ??
