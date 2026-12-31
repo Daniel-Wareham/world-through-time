@@ -1,0 +1,57 @@
+[World through time](../README.md) · [Viewer guide](viewer.md) · [Python models](models.md)
+
+# Building the atlas
+
+Use these steps to run the world viewer offline, develop it locally or publish it. To explore without installing anything, [open the live atlas](https://daniel-wareham.github.io/world-through-time/).
+
+## Set up Python
+
+Run the commands from the repository root. You need Python 3.11 or newer. These examples use a macOS or Linux shell and have been tested with Python 3.14 on macOS.
+
+```sh
+python3 -m venv "$HOME/.venvs/empire-shapes"
+source "$HOME/.venvs/empire-shapes/bin/activate"
+python -m pip install -r requirements.txt
+```
+
+## Build the viewer
+
+Install Node.js 22 or newer with npm. The first build downloads the Cliopatria archive and Natural Earth land layer.
+
+```sh
+npm ci --prefix viewer
+python viewer/world/prepare.py
+python viewer/world/build.py
+```
+
+- **Offline** — open `build/world-viewer.html` directly. It includes all seven projections and the mesh exporter.
+- **Local website** — run the following command and open [localhost](http://127.0.0.1:8000/). The page loads compressed `.bin` files over HTTP as you change projection.
+
+```sh
+python -m http.server 8000 --bind 127.0.0.1 --directory build/site
+```
+
+For interface changes, rerun `python viewer/world/build.py`. It reuses the compressed projection files. Rerun preparation when the data or example dates change. Use `python viewer/world/prepare.py pacific` to regenerate just the Pacific projection.
+
+## Test the viewer and exports
+
+```sh
+node viewer/world/test-controls.mjs
+node viewer/world/test-projections.mjs
+node viewer/world/test-empires.mjs
+node viewer/world/test-hierarchy.mjs
+node viewer/world/test.mjs
+node viewer/world/check-groups.mjs
+```
+
+The projection tests check year coverage, affiliations and geometry in all seven maps. For full desktop meshes of just the two combined histories, run `node viewer/world/check-groups.mjs build 0 '^(Rome|China)$'`. The third argument filters group names. Zero disables island bridges.
+
+Use `node viewer/world/test-empires.mjs --full` to check all 13 full-history empire meshes. The shorter test checks representative years.
+
+To check one name, use `node viewer/world/test.mjs '^Ming Dynasty$'`. The optional `python viewer/world/verify_all.py` requires PyMeshLab and checks the STL files independently for closed shells, winding and self-intersections. Allow about 650 MB of temporary space.
+
+To save both formats for the presets, pass an existing output directory to `check-groups.mjs`. An optional second argument sets bridge thickness in millimetres, for example `node viewer/world/check-groups.mjs build 1.2`.
+
+## Publish to GitHub Pages
+
+Source lives on `main`. Publish the **contents** of `build/site/` at the root of the `gh-pages` branch. Include `.nojekyll`, `index.html` and all seven `.bin` files.
