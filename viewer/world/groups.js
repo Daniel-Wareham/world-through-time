@@ -132,6 +132,7 @@ export function startupGroups(groups, version = groupVersion) {
 export function defaultSettings() {
   return {
     groupVersion,
+    rememberGroups: false,
     projection: 'earth',
     joinRome: true,
     century: null,
@@ -140,23 +141,32 @@ export function defaultSettings() {
     groups: structuredClone(presets),
   };
 }
+// All preference writes, including time-axis changes, use this same filter.
+export function storedSettings(settings) {
+  const { projection, units, down, aggregate, rememberGroups } = settings;
+  const stored = { projection, units, down, aggregate, rememberGroups };
+  if (rememberGroups) {
+    stored.groupVersion = groupVersion;
+    stored.groups = settings.groups;
+    stored.joinRome = settings.joinRome;
+  }
+  return stored;
+}
+
 export function restoreSettings(value, names, projection) {
-  const defaults = defaultSettings();
-  if (!value) return { ...defaults, projection };
+  const settings = { ...defaultSettings(), projection };
+  if (!value) return settings;
+  settings.units = value.units === 'in' ? 'in' : 'mm';
+  settings.down = !!value.down;
+  settings.aggregate = !!value.aggregate;
+  // Older releases always saved the groups. Only an explicit opt-in restores them.
+  if (value.rememberGroups !== true) return settings;
   const groups = startupGroups(value.groups, value.groupVersion ?? 0);
   validate(groups, names);
   const joinRome =
     romanGroups(groups).every((g) => g?.on) &&
     ((value.groupVersion ?? 0) < 3 || value.joinRome !== false);
-  return {
-    ...defaults,
-    projection,
-    groups,
-    joinRome,
-    units: value.units === 'in' ? 'in' : 'mm',
-    down: !!value.down,
-    aggregate: !!value.aggregate,
-  };
+  return { ...settings, rememberGroups: true, groups, joinRome };
 }
 
 export const first = -3399,

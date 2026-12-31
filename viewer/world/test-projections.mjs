@@ -81,7 +81,7 @@ for (const projection of [
   validate(edited, names);
   const settings = defaultSettings();
   assert.equal(settings.joinRome, true);
-  const split = { ...settings, joinRome: false };
+  const split = { ...settings, rememberGroups: true, joinRome: false };
   assert.equal(restoreSettings({ ...split, groupVersion: 2 }, names, projection).joinRome, true);
   assert.equal(restoreSettings(split, names, projection).joinRome, false);
   const cat = catalogue(data, settings);
@@ -99,7 +99,12 @@ for (const projection of [
   const china = find('Qin');
   assert.equal(china.name, 'China');
   assert.ok(!china.index.includes('mongol empire'));
-  const modified = { ...settings, groupVersion: 2, groups: structuredClone(settings.groups) };
+  const modified = {
+    ...settings,
+    rememberGroups: true,
+    groupVersion: 2,
+    groups: structuredClone(settings.groups),
+  };
   const old = modified.groups.find((g) => g.preset === 'China');
   old.preset = old.name = 'Chinese dynasties';
   old.members = ['Ming Dynasty', 'Qing Dynasty'];
@@ -124,6 +129,7 @@ for (const projection of [
   assert.ok(china.index.includes('taiwan'));
   const earlier = rows.find((r) => r[6] === 'Q13426199' && r[2] === 1949);
   const detached = defaultSettings();
+  detached.rememberGroups = true;
   const group = detached.groups.find((g) => g.preset === 'China');
   group.members = group.members.filter((m) => m !== label);
   const customCat = catalogue(data, restoreSettings(detached, names, projection));

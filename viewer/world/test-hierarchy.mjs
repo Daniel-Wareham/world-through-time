@@ -5,6 +5,7 @@ import {
   catalogue,
   defaultSettings,
   restoreSettings,
+  storedSettings,
   validate,
   displayGroup,
   colour,
@@ -22,12 +23,52 @@ const british = settings.groups.find((g) => g.preset === 'England and Britain');
 const regions = new Map(branches(british));
 const asia = regions.get('South Asia');
 const home = regions.get('Home states');
-const roundtrip = (s) => restoreSettings(JSON.parse(JSON.stringify(s)), names, 'earth');
+const roundtrip = (s) =>
+  restoreSettings(JSON.parse(JSON.stringify(storedSettings(s))), names, s.projection);
+assert.equal(settings.rememberGroups, false);
 const whole = catalogue(data, settings);
 assert.equal(find(whole, 'British Raj').name, 'British Empire · combined');
 route(british, [...british.members], 'separate');
 route(british, home, 'own');
 route(british, asia, 'own');
+// A hard reload still sees local storage. Both old settings (no switch)
+// and an explicit opt-out must ignore any saved grouping choices.
+const example = { name: 'My territories', on: true, members: ['Canada', 'Carthage'] };
+const changes = {
+  ...settings,
+  groups: [...settings.groups, example],
+  joinRome: false,
+  units: 'in',
+  down: true,
+  aggregate: true,
+  projection: 'north',
+  century: 10,
+};
+const legacy = { ...changes };
+delete legacy.rememberGroups;
+const initial = {
+  ...defaultSettings(),
+  units: 'in',
+  down: true,
+  aggregate: true,
+  projection: 'north',
+};
+assert.deepEqual(restoreSettings(legacy, names, 'north'), initial);
+assert.deepEqual(restoreSettings(changes, names, 'north'), initial);
+assert.deepEqual(roundtrip(changes), initial);
+changes.rememberGroups = true;
+const remembered = roundtrip(changes);
+assert.deepEqual(remembered.groups, changes.groups);
+assert.equal(remembered.joinRome, false);
+assert.equal(remembered.rememberGroups, true);
+assert.equal(remembered.century, null);
+remembered.rememberGroups = false;
+const stored = storedSettings(remembered);
+for (const key of ['groups', 'groupVersion', 'joinRome']) assert.ok(!(key in stored));
+assert.deepEqual(roundtrip(remembered), initial);
+assert.equal(find(catalogue(data, remembered), 'British Raj').name, 'British South Asia');
+assert.equal(find(catalogue(data, remembered), 'Canada').name, example.name);
+settings.rememberGroups = true;
 const split = catalogue(data, roundtrip(settings));
 const england = find(split, 'United Kingdom'),
   india = find(split, 'British Raj');
@@ -71,6 +112,7 @@ assert.equal(find(catalogue(data, roundtrip(settings)), 'British Raj').group, un
 // Splitting every branch must conserve all records, including the early
 // Yuan estimate and dated British Gulf affiliations.
 const regional = defaultSettings();
+regional.rememberGroups = true;
 for (const g of regional.groups) {
   const labels = new Set([colour(displayGroup(g))]);
   for (const [, members] of branches(g)) route(g, members, 'own');

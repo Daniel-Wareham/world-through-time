@@ -3,6 +3,7 @@ import { grouping } from './group-editor.js';
 import {
   defaultSettings,
   restoreSettings,
+  storedSettings,
   validate,
   period,
   normalize,
@@ -92,6 +93,13 @@ export function preferences(data, apply) {
     const value = JSON.parse(localStorage.getItem(key));
     saved = restoreSettings(value, names, projection);
   } catch {}
+  function persist() {
+    try {
+      localStorage.setItem(key, JSON.stringify(storedSettings(saved)));
+    } catch {
+      // The viewer can still be used when the browser blocks site storage.
+    }
+  }
   const choices = $('projection').querySelectorAll('input');
   for (const input of choices) {
     const label = input.parentElement;
@@ -197,11 +205,13 @@ export function preferences(data, apply) {
     for (const input of choices) input.checked = input.value === draft.projection;
     describeProjection();
     $('aggregate').checked = draft.aggregate;
+    $('rememberGroups').checked = draft.rememberGroups;
     switchTab(groupsTab, selected);
     err('');
   }
   $('units').onchange = () => (draft.units = $('units').value);
   $('aggregate').onchange = () => (draft.aggregate = $('aggregate').checked);
+  $('rememberGroups').onchange = () => (draft.rememberGroups = $('rememberGroups').checked);
   $('create').onclick = () => openEditor(-1);
   $('filter').oninput = filter;
   $('empty').onclick = () => {
@@ -242,9 +252,7 @@ export function preferences(data, apply) {
       groups.forEach(releaseSingles);
       validate(groups, names);
       saved = { ...draft, groups };
-      try {
-        localStorage.setItem(key, JSON.stringify({ ...saved, century: null }));
-      } catch {}
+      persist();
       $('options').close();
       apply(saved);
     } catch (e) {
@@ -253,11 +261,7 @@ export function preferences(data, apply) {
   };
   return {
     saved,
-    persist() {
-      try {
-        localStorage.setItem(key, JSON.stringify({ ...saved, century: null }));
-      } catch {}
-    },
+    persist,
     open: (item) => {
       selected = item;
       groupsTab = false;

@@ -121,7 +121,12 @@
       <button type="button" id="split">Separate all</button>
       <button type="button" id="combine">Group presets</button>
       <button type="button" id="expandEmpires" title="Add all available empire members to the European presets">Include all empires</button>
-      <div class="spacer"></div><button id="create" type="button" class="line" data-icon="plus">New group</button>
+      <div class="spacer"></div>
+      <label class="remember" title="Off by default. Reloading restores all preset groups unless you turn this on.">
+        <input id="rememberGroups" type="checkbox" role="switch" autocomplete="off">
+        Remember custom groupings
+      </label>
+      <button id="create" type="button" class="line" data-icon="plus">New group</button>
     </div>
     <div id="groupBrowser">
       <div id="directory">

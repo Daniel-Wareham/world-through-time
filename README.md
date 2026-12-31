@@ -22,13 +22,16 @@ Open the viewer in a browser with WebGL 2. The website fetches one projection at
 
 ### Political groupings
 
+**Remember custom groupings** is off by default. With it off, edits last until the page reloads. The next visit starts with whole empires, combined Rome and all preset groups enabled. This also applies to browsers that saved groups before the switch was introduced.
+
+To keep your setup, turn on **Remember custom groupings** and choose **Apply settings**. The viewer stores custom groups, regional splits and individual assignments in this browser. Turning the switch off and applying removes the saved grouping choices while leaving the current view intact. Units, projection, time direction and overlapping collections are saved independently.
+
 **Rome** runs from 753 BC to AD 1452. Eastern Rome includes the Nicaean Empire, whose records cover the gap between Byzantine outlines in AD 1227–1278. Switch off **Combine Eastern and Western Rome** for the original Roman history ending in AD 476. The separate Python example keeps that earlier endpoint.
 
 **China** has a layer for every year from 2100 BC through AD 2024. Search for China, choose **Isolate** and try 245 BC, AD 1280 or AD 1918. The [nine editable sections](viewer/world/china.js) include the state of Qin before unification, rival and successor states during divided periods, and republican and modern records. Use **By period** to make an independent group for each section, or **Separate** to inspect individual dynasties. A combined history represents a choice of territories to display together. Simultaneous states were often rivals.
 
 - For AD 1279–1293, Cliopatria maps the Mongol Empire without a separate Yuan outline. The viewer intersects the Mongol outlines for 1279 and 1285 with the first Yuan outline from 1294. It labels this region as an estimate and leaves the remainder with the Mongol Empire. Removing Yuan from China returns the region to the Mongol Empire.
 - The preset includes the earlier Republic of China records through 1949 and both the People's Republic of China and **Republic of China (Taiwan)** from 1950. To view or export Taiwan separately, open **Settings → Political groupings → China → From 1912**, set **Republic of China (Taiwan)** to **Separate** and apply. The earlier records stay grouped.
-- Existing unedited presets upgrade when opened. The new default joins Rome once for older settings. A subsequent choice to separate the two is saved locally. Edited membership lists and custom group assignments take priority.
 
 ![England and Britain grouped separately from British South Asia](build/world-groupings.png)
 
@@ -44,7 +47,7 @@ To compare **England and Britain** with **British South Asia** as two independen
 
 Choose **By region** to group all eligible sections independently. Expand a section to override individual records. For example, keep the East India Company and the Raj together and change British Ceylon to **Separate**. The labels beneath each heading preview the resulting groups and record counts. Any group left with one member becomes a separate record when you apply settings.
 
-The 13 empire presets cover Britain, France, Spain, Portugal, the Netherlands, Belgium, Germany, Italy, Denmark, Sweden, Russia, Austria and the Ottomans. **Include all empires** applies all available members across these presets. **Group presets** returns to the default member lists while respecting active custom groups. All 13 start in **Whole empire** mode, including Belgium and the Belgian Congo. The browser saves applied choices, including split sections and disabled groups, where local storage is available.
+The 13 empire presets cover Britain, France, Spain, Portugal, the Netherlands, Belgium, Germany, Italy, Denmark, Sweden, Russia, Austria and the Ottomans. **Include all empires** applies all available members across these presets. **Group presets** returns to the default member lists while respecting active custom groups. All 13 start in **Whole empire** mode, including Belgium and the Belgian Congo.
 
 **New group** and **Edit** let you choose additional records or rename a history. Each record belongs to at most one active group. Release records from an existing group before assigning them elsewhere. **Save group** returns to the settings draft. Use **Apply settings** to update the viewer, previews and exports.
 
