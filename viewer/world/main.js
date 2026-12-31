@@ -20,7 +20,8 @@ import {
   el,
   icon,
   setup,
-  initialProjection,
+  readSettings,
+  saveSettings,
   projections,
   preferences,
   exportsUI,
@@ -52,7 +53,10 @@ function uncropped({ parts, coarse, rows }) {
 }
 async function start() {
   setup();
-  const data = await readProjection(initialProjection());
+  const initial = readSettings();
+  const data = await readProjection(
+    Object.hasOwn(projections, initial?.projection) ? initial.projection : 'earth',
+  );
   const source = uncropped(data);
   let selected = null,
     isolated = false,
@@ -69,7 +73,9 @@ async function start() {
     scene,
     peer = null,
     comparing = false;
-  const prefs = preferences(data, (s) => {
+  const prefs = preferences(data, initial, (s) => {
+    // Opting out takes effect even if a new projection is still downloading.
+    if (!s.rememberSettings) saveSettings(s);
     if (s.projection === data.projection) return applySettings(s);
     // Let the browser paint feedback before decoding and triangulating.
     $('progress').textContent = 'Drawing ' + projections[s.projection] + '…';
@@ -86,6 +92,11 @@ async function start() {
       }, 0),
     );
   });
+  function persist() {
+    if (!settings.rememberSettings) return;
+    const worldScale = cut && !selected && !isolated && !data.region && lo === first && hi === last;
+    saveSettings(settings, worldScale);
+  }
   function applySettings(s, next) {
     const switched = s.projection !== data.projection;
     const regroup =
@@ -93,6 +104,7 @@ async function start() {
       JSON.stringify(s.groups) !== JSON.stringify(settings.groups);
     const preserveScale = s.aggregate === settings.aggregate;
     settings = s;
+    persist();
     if (!switched && !regroup) {
       focus(preserveScale);
       return;
@@ -152,7 +164,7 @@ async function start() {
     $('showBridges').checked = true;
     cut = false;
     t = hi;
-    prefs.persist();
+    persist();
     focus(true);
   });
   // The overview retains the original world proportions at a nominal
@@ -200,7 +212,7 @@ async function start() {
   }
   function changeAxis() {
     axisLabels();
-    prefs.persist();
+    persist();
     scene?.axis(scales.km * scales.rate, !!settings.down);
     syncBridges();
     render(false, true);
@@ -515,8 +527,11 @@ async function start() {
   function focus(preserveScale = false) {
     stop();
     if (!preserveScale) {
-      settings.century = null;
       customKm = null;
+      if (settings.century != null) {
+        settings.century = null;
+        persist();
+      }
     }
     $('projectionName').textContent = projections[data.projection];
     reference = referenceScale();
@@ -869,7 +884,7 @@ async function start() {
       );
     }
   });
-  focus();
+  focus(true);
   const observer = new ResizeObserver(() => {
     scene?.resize();
     map.fit();

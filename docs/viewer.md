@@ -8,6 +8,14 @@ Open the viewer in a browser with WebGL 2. The website fetches one projection at
 
 [Political groupings](#political-groupings) · [Map projections](#map-projections) · [3D printing](#printing-a-history) · [Coverage and accuracy](#coverage-and-print-geometry)
 
+## Remembering settings
+
+**Remember settings** is off by default. Reloading opens the AD 1913 world slice in Equal Earth, with millimetres, time running up, Auto scale, overlapping collections hidden and all preset groups combined, including Eastern and Western Rome.
+
+To keep your preferences in this browser, turn on **Remember settings** at the top of **Settings** and choose **Apply settings**. This saves both tabs, including custom groups and individual assignments, plus time direction and any manual time scale for the opening world view. Selections, view limits, camera position, the current year and mesh export options last only for the current visit.
+
+Turn the switch off and choose **Apply settings** to remove saved preferences. You can keep working with your current choices until you reload.
+
 ## Moving through time
 
 **Explore** by dragging the 3D model to orbit, right-dragging to pan and scrolling to zoom. Drag the orange handle, vertical ruler or timeline to move the cut. Click the displayed date to enter a year such as `264 BC`. Use the arrow keys for single years, Shift plus an arrow for decades and Space for playback.
@@ -16,7 +24,7 @@ Use the **Time scale** slider below the model or type a height per century. **Se
 
 **Time ↑** switches to **Time ↓**. Earlier layers then sit above the selected year. The camera moves underneath to expose the cut, so the orientation of the map in 3D changes. The side map keeps its orientation. In the polar views, the compass marks the chosen pole or points towards it when it is off screen.
 
-Changing the selection, comparison, time window, projection or view mode returns the scale to **Auto**. Scrubbing within Slice, orbiting, zooming and converting units preserve a manual scale. Time direction is saved locally where supported.
+Changing the selection, comparison, time window, projection or view mode returns the scale to **Auto**. Scrubbing within Slice, orbiting, zooming and converting units preserve a manual scale.
 
 **View limits** lets you draw a rectangle on the current map and enter an inclusive year range. Use either limit independently or both together. Scroll or use **Zoom to selection** and redraw for a more precise crop. **Reset both** followed by **Apply limits** restores the full extent. The timeline menu also trims the visible years. **Full history** respects the limits. Cropping recomputes areas and the downloadable outlines for the selected region. A search for a history outside the date range can take you to another year.
 
@@ -31,10 +39,6 @@ Switch between their names to choose which mesh to download. The default scales 
 ## Political groupings
 
 **Settings → Political groupings** lets you search by group or member, select whole regions or individual records and add custom histories. The panel opens on the selected history when it has a matching preset. **Combine Eastern and Western Rome** starts checked. Open either Roman group to separate them.
-
-**Remember custom groupings** is off by default. With it off, edits last until the page reloads. The next visit starts with whole empires, combined Rome and all preset groups enabled. This also applies to browsers that saved groups before the switch was introduced.
-
-To keep your setup, turn on **Remember custom groupings** and choose **Apply settings**. The viewer stores custom groups, regional splits and individual assignments in this browser. Turning the switch off and applying removes the saved grouping choices while leaving the current view intact. Units, projection, time direction and overlapping collections are saved independently.
 
 ### Rome and China
 

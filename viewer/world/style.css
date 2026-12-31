@@ -1247,17 +1247,17 @@ input:not([type='range'], [type='checkbox'], [type='radio']),
   flex-wrap: wrap;
   margin: 12px 0;
 }
-.groupTools .remember {
+#settingsForm .remember {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 13px;
   font-weight: 550;
-  margin-right: 12px;
+  margin-left: auto;
   min-height: 32px;
   cursor: pointer;
 }
-#rememberGroups {
+#rememberSettings {
   appearance: none;
   width: 33px;
   height: 19px;
@@ -1267,7 +1267,7 @@ input:not([type='range'], [type='checkbox'], [type='radio']),
   background: #788988;
   cursor: pointer;
 }
-#rememberGroups::before {
+#rememberSettings::before {
   content: '';
   display: block;
   width: 13px;
@@ -1275,22 +1275,23 @@ input:not([type='range'], [type='checkbox'], [type='radio']),
   background: white;
   border-radius: 50%;
 }
-#rememberGroups:checked {
+#rememberSettings:checked {
   background: var(--teal);
 }
-#rememberGroups:checked::before {
+#rememberSettings:checked::before {
   transform: translateX(14px);
 }
 @media (forced-colors: active) {
-  #rememberGroups { appearance: auto; }
-  #rememberGroups::before { display: none; }
+  #rememberSettings { appearance: auto; }
+  #rememberSettings::before { display: none; }
 }
-@media (max-width: 860px) {
-  .groupTools .remember {
-    order: 1;
-    grid-column: 1 / -1;
-    flex-basis: 100%;
-    margin: 0;
+@media (max-width: 400px) {
+  #settingsForm .remember {
+    gap: 5px;
+    font-size: 12px;
+  }
+  #settingsForm h2 {
+    font-size: 21px;
   }
 }
 .groupTools button,
@@ -1478,7 +1479,7 @@ input:not([type='range'], [type='checkbox'], [type='radio']),
   #groupBrowser {
     grid-template-columns: 100%;
     grid-template-rows: auto 1fr;
-    height: clamp(320px, 92dvh - 384px, 610px);
+    height: clamp(320px, 92dvh - 350px, 610px);
   }
   #directory {
     border-right: 0;

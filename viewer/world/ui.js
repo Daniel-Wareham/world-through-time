@@ -75,14 +75,25 @@ const projectionNotes = {
   south:
     'Lambert azimuthal equal-area centred on the South Pole. Best for Antarctica and the southern oceans.',
 };
-export function initialProjection() {
+// Read once, before fetching any projection. Older group-only preferences
+// do not imply consent to save all settings.
+export function readSettings() {
   try {
-    const projection = JSON.parse(localStorage.getItem(key))?.projection;
-    if (Object.hasOwn(projections, projection)) return projection;
+    const value = JSON.parse(localStorage.getItem(key));
+    if (value?.rememberSettings === true) return value;
   } catch {}
-  return 'earth';
+  return null;
 }
-export function preferences(data, apply) {
+export function saveSettings(settings, worldScale) {
+  try {
+    const value = storedSettings(settings, worldScale);
+    if (value) localStorage.setItem(key, JSON.stringify(value));
+    else localStorage.removeItem(key);
+  } catch {
+    // The viewer can still be used when the browser blocks site storage.
+  }
+}
+export function preferences(data, value, apply) {
   const { projection } = data;
   const names = [...new Set(data.names)];
   let saved = { ...defaultSettings(), projection },
@@ -90,16 +101,8 @@ export function preferences(data, apply) {
     index,
     members;
   try {
-    const value = JSON.parse(localStorage.getItem(key));
     saved = restoreSettings(value, names, projection);
   } catch {}
-  function persist() {
-    try {
-      localStorage.setItem(key, JSON.stringify(storedSettings(saved)));
-    } catch {
-      // The viewer can still be used when the browser blocks site storage.
-    }
-  }
   const choices = $('projection').querySelectorAll('input');
   for (const input of choices) {
     const label = input.parentElement;
@@ -205,13 +208,13 @@ export function preferences(data, apply) {
     for (const input of choices) input.checked = input.value === draft.projection;
     describeProjection();
     $('aggregate').checked = draft.aggregate;
-    $('rememberGroups').checked = draft.rememberGroups;
+    $('rememberSettings').checked = draft.rememberSettings;
     switchTab(groupsTab, selected);
     err('');
   }
   $('units').onchange = () => (draft.units = $('units').value);
   $('aggregate').onchange = () => (draft.aggregate = $('aggregate').checked);
-  $('rememberGroups').onchange = () => (draft.rememberGroups = $('rememberGroups').checked);
+  $('rememberSettings').onchange = () => (draft.rememberSettings = $('rememberSettings').checked);
   $('create').onclick = () => openEditor(-1);
   $('filter').oninput = filter;
   $('empty').onclick = () => {
@@ -252,7 +255,6 @@ export function preferences(data, apply) {
       groups.forEach(releaseSingles);
       validate(groups, names);
       saved = { ...draft, groups };
-      persist();
       $('options').close();
       apply(saved);
     } catch (e) {
@@ -261,7 +263,6 @@ export function preferences(data, apply) {
   };
   return {
     saved,
-    persist,
     open: (item) => {
       selected = item;
       groupsTab = false;

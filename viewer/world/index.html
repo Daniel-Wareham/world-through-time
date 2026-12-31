@@ -27,8 +27,8 @@
   <button id="limitButton" class="switch" data-icon="fit" title="Limit the map and years">View limits</button>
   <div class="switch" id="axisBar">
    <label for="height">Time scale</label>
-   <input type="range" id="height" min="0.01" max="100" step="any" aria-label="Time scale">
-   <input type="number" id="factor" step="any" min="0" aria-label="Length per century"><label id="timeUnit" for="factor">mm / century</label>
+   <input type="range" id="height" autocomplete="off" min="0.01" max="100" step="any" aria-label="Time scale">
+   <input type="number" id="factor" autocomplete="off" step="any" min="0" aria-label="Length per century"><label id="timeUnit" for="factor">mm / century</label>
    <button id="autoScale" title="Fit time to the model">Auto</button>
    <button id="reverse" title="Reverse vertical time direction" aria-pressed="false">Time ↑</button>
   </div>
@@ -40,7 +40,7 @@
    <button id="reset" data-icon="reset" title="Reset view"></button>
   </div>
   <div id="ruler"><span id="last"></span><div id="rail"><div id="mark"><span></span></div></div><span id="first"></span>
-   <input type="range" id="vertical" aria-label="Cut year" orient="vertical">
+   <input type="range" id="vertical" autocomplete="off" aria-label="Cut year" orient="vertical">
   </div>
   <div id="handle" role="slider" tabindex="0" aria-label="Drag the cutting plane" aria-orientation="vertical" data-icon="drag" hidden></div>
   <div id="tooltip" hidden></div>
@@ -64,7 +64,7 @@
    <div id="description"></div>
    <div id="pair" class="row" hidden><button id="swap"><i></i><span></span></button><button id="removePeer" title="Remove comparison" data-icon="close"></button></div>
    <div id="bridgePanel">
-    <label><input type="checkbox" role="switch" id="showBridges"><span class="goldBar"></span>Island bridges</label>
+    <label><input type="checkbox" role="switch" id="showBridges" autocomplete="off"><span class="goldBar"></span>Island bridges</label>
     <small id="bridgeStatus" role="status"></small>
    </div>
    <div class="row actions"><button class="line" id="isolate" data-icon="fit">Isolate</button><button class="solid" id="download" data-icon="download">Download mesh</button></div>
@@ -78,9 +78,9 @@
  <div id="playback"><button id="play" data-icon="play" title="Play timeline"></button><button id="speed" class="line" title="Playback speed">1×</button></div>
  <div id="timelineBox">
   <div class="row"><div class="eyebrow" id="measure">Mapped polities over time</div>
-   <select id="range" aria-label="Timeline range"><option value="all">All years</option><option value="ancient">3400 BC – AD 500</option><option value="middle">AD 500 – 1500</option><option value="recent">AD 1500 – 2024</option><option value="modern">AD 1800 – 2024</option><option value="custom">Custom dates…</option></select>
+   <select id="range" autocomplete="off" aria-label="Timeline range"><option value="all">All years</option><option value="ancient">3400 BC – AD 500</option><option value="middle">AD 500 – 1500</option><option value="recent">AD 1500 – 2024</option><option value="modern">AD 1800 – 2024</option><option value="custom">Custom dates…</option></select>
   </div>
-  <div id="plot"><canvas id="curve"></canvas><i id="pin"></i><input id="timeline" aria-label="Timeline year" type="range"></div><div id="ticks"></div>
+  <div id="plot"><canvas id="curve"></canvas><i id="pin"></i><input id="timeline" autocomplete="off" aria-label="Timeline year" type="range"></div><div id="ticks"></div>
  </div>
 </footer>
 <dialog id="limits">
@@ -100,8 +100,15 @@
  </form>
 </dialog>
 <dialog id="options">
- <form method="dialog" id="settingsForm">
-  <div class="row"><h2>Settings</h2><button type="button" data-dismiss data-icon="close" title="Cancel settings"></button></div>
+ <form method="dialog" id="settingsForm" autocomplete="off">
+  <div class="row">
+    <h2>Settings</h2>
+    <label class="remember" title="Save settings in this browser. When off, reloading restores the defaults.">
+      <input id="rememberSettings" type="checkbox" role="switch" autocomplete="off">
+      Remember settings
+    </label>
+    <button type="button" data-dismiss data-icon="close" title="Cancel settings"></button>
+  </div>
   <div id="settingsTabs" class="row">
    <button id="mapTab" type="button" aria-controls="settingsContent">Map &amp; print</button>
    <button id="groupsTab" type="button" aria-controls="grouping">Political groupings</button>
@@ -122,10 +129,6 @@
       <button type="button" id="combine">Group presets</button>
       <button type="button" id="expandEmpires" title="Add all available empire members to the European presets">Include all empires</button>
       <div class="spacer"></div>
-      <label class="remember" title="Off by default. Reloading restores all preset groups unless you turn this on.">
-        <input id="rememberGroups" type="checkbox" role="switch" autocomplete="off">
-        Remember custom groupings
-      </label>
       <button id="create" type="button" class="line" data-icon="plus">New group</button>
     </div>
     <div id="groupBrowser">
@@ -162,16 +165,16 @@
 <dialog id="export">
  <div class="row"><h2>Download mesh</h2><button data-dismiss data-icon="close" title="Close"></button></div>
  <h3 id="exportTitle"></h3><p id="exportPeriod"></p>
- <div class="row"><label class="field">Format<select id="format"><option value="3mf">3MF</option><option value="stl">Binary STL</option></select></label>
+ <div class="row"><label class="field">Format<select id="format" autocomplete="off"><option value="3mf">3MF</option><option value="stl">Binary STL</option></select></label>
  <label class="field">Time span<select id="duration"><option value="full">Entire history</option><option value="slice">Through selected year</option><option value="current">Selected year only</option><option value="range">Timeline range</option></select></label></div>
  <div class="row"><label class="field"><span id="mapUnit">Projected km per mm</span><input type="number" min="0" step="any" id="km"></label><label class="field"><span id="rateUnit">mm per century</span><input type="number" min="0" step="any" id="rate"></label></div>
  <div class="row"><button id="desktop" class="line">Fit 160 mm</button><button id="standard" class="line">Shared scale</button></div>
  <div id="dimensions"></div>
  <div id="exportSettings">
-  <label><input type="checkbox" id="downPrint"> Time runs down</label>
-  <label><input type="checkbox" id="bridges"> Connect islands at acquisition and loss</label>
+  <label><input type="checkbox" id="downPrint" autocomplete="off"> Time runs down</label>
+  <label><input type="checkbox" id="bridges" autocomplete="off"> Connect islands at acquisition and loss</label>
   <div id="bridgeSettings" hidden>
-   <label class="row"><span id="widthUnit">Bridge thickness (mm)</span><input id="bridgeWidth" type="number" value="1.2" min="0" step="any"></label>
+   <label class="row"><span id="widthUnit">Bridge thickness (mm)</span><input id="bridgeWidth" autocomplete="off" type="number" value="1.2" min="0" step="any"></label>
    <small>Bars join detached pieces at their first and last mapped years. Brief occupations can share a bar. Pieces split by the projection count as islands. Preview long spans and check supports.</small>
    <button id="previewExport" class="line">Preview in 3D</button>
   </div>
