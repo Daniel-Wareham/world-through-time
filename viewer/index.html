@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Territory through time</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" xmlns="http://www.w3.org/2000/svg">
+ <defs>
+  <symbol id="left" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+  <symbol id="right" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+  <symbol id="plus" viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></symbol>
+  <symbol id="minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="fit" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></symbol>
+  <symbol id="info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/></symbol>
+  <symbol id="play" viewBox="0 0 24 24"><path d="M7 5v14l12-7z" fill="currentColor"/></symbol>
+  <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+  <symbol id="rotate" viewBox="0 0 24 24"><path d="M5 10a8 8 0 1 1 1 7M5 4v6h6"/></symbol>
+  <symbol id="cross" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="cube" viewBox="0 0 24 24"><path d="M12 2 3 7v10l9 5 9-5V7zM3 7l9 5 9-5m-9 5v10"/></symbol>
+  <symbol id="cut" viewBox="0 0 24 24"><path d="m12 6 10 5-10 5-10-5zM5 13v5l7 4 7-4v-5M12 16v6M6 6l6-3 6 3" /></symbol>
+ </defs>
+</svg>
+<header>
+ <svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path fill="#843921" d="m1 26 19-10 19 10-19 10z"/><path fill="#c26540" d="m1 19 19-10 19 10-19 10z"/><path fill="#ec9667" d="m1 12 19-10 19 10-19 10z"/></svg>
+ <h1 id="title"></h1><span id="period"></span>
+ <select id="range" aria-label="Timeline range" hidden><option value="shared">Shared years</option><option value="all">All years</option></select>
+ <label id="modelChoice"><span>Model</span><select id="model" aria-label="Model"></select></label>
+ <button id="about" aria-label="About this model"><svg><use href="#info"/></svg><span>About</span></button>
+</header>
+<main>
+ <section id="stage" aria-label="Interactive 3D model">
+  <canvas id="space" aria-label="Drag to rotate, scroll to zoom, right-drag to pan"></canvas>
+  <div id="handle" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Drag the section plane" title="Drag up or down to change year">
+   <svg viewBox="0 0 20 26" width="18" height="23"><path d="m5 10 5-5 5 5M5 16l5 5 5-5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="segment">
+   <button id="slice" aria-pressed="true"><svg><use href="#cut"/></svg>Slice</button>
+   <button id="whole" aria-pressed="false"><svg><use href="#cube"/></svg>Full model</button>
+  </div>
+  <div id="tools" class="toolbar">
+   <button id="zoomIn" title="Zoom in"><svg><use href="#plus"/></svg></button>
+   <button id="zoomOut" title="Zoom out"><svg><use href="#minus"/></svg></button>
+   <button id="reset" title="Reset 3D view"><svg><use href="#rotate"/></svg></button>
+  </div>
+  <div id="ruler">
+   <span id="late"></span><div class="rail"><div id="marker"><span></span></div></div><span id="early"></span>
+   <input type="range" orient="vertical" id="vertical" aria-label="Slice height">
+  </div>
+  <span id="gesture">Drag to rotate &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Drag the handle to slice</span>
+  <div id="status" role="status">Preparing the model…</div>
+ </section>
+ <aside>
+  <div class="row" id="calendar">
+   <div><div class="eyebrow">Selected year</div>
+    <button id="date" title="Enter a year" aria-label="Enter a year"></button>
+    <form id="jump" hidden><input id="year" type="text" aria-label="Year, for example 44 BC" autocomplete="off"><button>Go</button></form>
+   </div>
+   <div class="row" id="stepper">
+    <button id="prev" title="Previous year"><svg><use href="#left"/></svg></button>
+    <button id="next" title="Next year"><svg><use href="#right"/></svg></button>
+   </div>
+  </div>
+  <div id="era"></div>
+  <div id="mapBox">
+   <canvas id="map" aria-label="North-up territorial cross-section"></canvas>
+   <div id="north">N<svg viewBox="0 0 16 24"><path d="M8 1 1 22l7-5 7 5z" fill="currentColor"/><path d="M8 2v15l7 5z" fill="#fff"/></svg></div>
+   <div class="toolbar" id="maptools">
+    <button id="mapIn" title="Zoom map in"><svg><use href="#plus"/></svg></button>
+    <button id="mapOut" title="Zoom map out"><svg><use href="#minus"/></svg></button>
+    <button id="mapFit" title="Fit territory"><svg><use href="#fit"/></svg></button>
+   </div>
+  </div>
+  <div class="row" id="singleStats"><span><i></i>Section area</span><strong id="area"></strong></div>
+  <div id="pairStats" hidden>
+   <button id="primarySwitch" class="layer" aria-pressed="true" title="Show or hide this territory">
+    <i></i><span id="primaryName"></span><strong id="primaryArea"></strong>
+   </button>
+   <button id="partnerSwitch" class="layer" aria-pressed="true" title="Show or hide this territory">
+    <i></i><span id="partnerName"></span><strong id="partnerArea"></strong>
+   </button>
+   <button id="contact" title="Zoom the map to the closest approach or largest overlap">
+    <span id="distance"></span><span id="inspect">Inspect</span>
+   </button>
+  </div>
+ </aside>
+</main>
+<footer>
+ <div id="playback"><button id="toggle" title="Play timeline"><svg><use href="#play"/></svg></button>
+ <button id="speed" title="Change playback speed">1×</button></div>
+ <div id="plot">
+  <div class="eyebrow">Territory over time</div>
+  <div id="chartWrap"><canvas id="chart"></canvas><div id="pin"></div>
+  <input type="range" id="timeline" aria-label="Year"></div>
+  <div id="ticks"></div>
+ </div>
+</footer>
+<dialog id="details">
+ <button id="close" aria-label="Close"><svg><use href="#cross"/></svg></button>
+ <h2>Reading the model</h2>
+ <p>Time runs upwards. Choose <b>Slice</b> to cut away later years. Drag the handle on the plane, use the vertical ruler or scrub the chart. Click the date to enter a year such as <b>44 BC</b>. The arrow keys move one year at a time. Space starts or pauses playback.</p>
+ <p>Drag the sculpture to orbit, scroll or pinch to zoom, and right-drag to pan. The map stays north-up. Drag to pan the map or use its corner button to fit the selected territory.</p>
+ <p id="pairNote" hidden>Use <b>Shared years</b> to focus on the years covered by both models. <b>All years</b> restores the wider timeline. Toggle the colour keys to isolate a shape. <b>Inspect</b> magnifies the largest overlap or marks the nearest points on the map. Gold marks overlap on the plane, the map and the timeline. A gap is the shortest projected distance on that slice and can include water. These are measurements of the two independent models, not evidence of disputed borders.</p>
+ <p id="modelInfo"></p>
+ <p>The chart and map measure the mesh, including smoothing and any widened base. Borders between historical records are estimates. Coastlines show modern geography for orientation.</p>
+ <p id="romeNote">Rome follows the Kingdom, Republic, Empire and then the West from AD 395. The first and last recorded outlines are extended from 750 BC and AD 475 to cover the requested period.<span id="carthageNote"> Carthage starts at its first mapped record in 650 BC. The last atlas interval extends to 145 BC and is clipped here at 146 BC. The Punic Wars timeline focuses on 264–146 BC and slows playback.</span></p>
+ <small>Adapted from <a href="https://github.com/Seshat-Global-History-Databank/cliopatria/tree/v0.2.2" target="_blank" rel="noopener">Cliopatria v0.2.2</a>, Bennett et al., Seshat Global History Databank (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>). Projected, interpolated, meshed and sectioned. Coastlines from <a href="https://www.naturalearthdata.com/" target="_blank" rel="noopener">Natural Earth</a>. Rendered with Three.js. <span id="warSources">War dates from The Met’s <a href="https://artistproject.metmuseum.org/toah/ht/04/eust.html" target="_blank" rel="noopener">Italian</a> and <a href="https://www.metmuseum.org/ko/toah/ht/04/eusi" target="_blank" rel="noopener">Iberian</a> chronologies.</span></small>
+</dialog>
+<!-- THREE_LICENSE -->
+<script type="application/json" id="payload">VIEWER_DATA</script>
+<script>/*CODE*/</script>
+</body></html>

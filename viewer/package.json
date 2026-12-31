@@ -1,0 +1,14 @@
+{
+  "name": "empire-viewer",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "earcut": "3.3.0",
+    "fflate": "0.8.4",
+    "manifold-3d": "4.0.0",
+    "three": "0.180.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.25.12"
+  }
+}

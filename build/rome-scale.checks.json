@@ -1,0 +1,34 @@
+[
+  {
+    "file": "rome-scale.stl",
+    "faces": 547144,
+    "watertight": true,
+    "winding_consistent": true,
+    "self_intersecting_faces": 0,
+    "solids": 43,
+    "internal_shells": 4,
+    "main_height_mm": 122.80000305175781,
+    "size_mm": [
+      173.60557556152344,
+      159.88848876953125,
+      122.80000305175781
+    ],
+    "volume_mm3": 231355.21410389352
+  },
+  {
+    "file": "rome-scale.3mf",
+    "faces": 547144,
+    "watertight": true,
+    "winding_consistent": true,
+    "self_intersecting_faces": 0,
+    "solids": 43,
+    "internal_shells": 4,
+    "main_height_mm": 122.80000305175781,
+    "size_mm": [
+      173.6055805683136,
+      159.88849639892578,
+      122.80000305175781
+    ],
+    "volume_mm3": 231355.2163461073
+  }
+]

@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World through time</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23167883' d='M1 16l15 8 15-8v6l-15 8-15-8z'/%3E%3Cpath fill='%23b85632' d='M1 10l15-8 15 8-15 8z'/%3E%3C/svg%3E">
+<style>/*STYLE*/</style>
+</head>
+<body>
+<header>
+ <svg class="brand" viewBox="0 0 42 42" aria-hidden="true"><path fill="#184947" d="M1 28l20 11 20-11-20-11Z"/><path fill="#50817c" d="M1 21l20 11 20-11-20-11Z"/><path fill="#c27446" d="M1 14l20 11 20-11L21 3Z"/><path d="M8 14Q21 23 34 14Q21 5 8 14M14 10l14 8m-14 0 14-8" fill="none" stroke="#ffe2b7" stroke-width="1.1"/></svg>
+ <h1>World through time</h1>
+ <span class="dates">3400 BC &nbsp;–&nbsp; AD 2024</span>
+ <span class="dates" id="projectionName"></span>
+ <div class="spacer"></div>
+ <button id="settings" class="line" data-icon="settings">Settings</button>
+ <button id="help" data-icon="info" title="About this atlas"><span>About</span></button>
+</header>
+<main>
+ <section id="stage" aria-label="3D historical territories">
+  <canvas id="space" aria-label="Drag to orbit, scroll to zoom, click a territory to select"></canvas>
+  <div class="switch" id="modes">
+   <button data-icon="layers" id="cut" aria-pressed="true">Slice</button>
+   <button data-icon="cube" id="whole" aria-pressed="false">Full history</button>
+  </div>
+  <button id="limitButton" class="switch" data-icon="fit" title="Limit the map and years">View limits</button>
+  <div class="switch" id="axisBar">
+   <label for="height">Time scale</label>
+   <input type="range" id="height" min="0.01" max="100" step="any" aria-label="Time scale">
+   <input type="number" id="factor" step="any" min="0" aria-label="Length per century"><label id="timeUnit" for="factor">mm / century</label>
+   <button id="autoScale" title="Fit time to the model">Auto</button>
+   <button id="reverse" title="Reverse vertical time direction" aria-pressed="false">Time ↑</button>
+  </div>
+  <div id="scope" hidden><span></span><button id="unfocus" data-icon="close" title="Return to world"></button></div>
+  <div id="tools" class="switch">
+   <button id="zin" data-icon="plus" title="Zoom in"></button>
+   <button id="zout" data-icon="minus" title="Zoom out"></button>
+   <button id="top" data-icon="top" title="View from above"></button>
+   <button id="reset" data-icon="reset" title="Reset view"></button>
+  </div>
+  <div id="ruler"><span id="last"></span><div id="rail"><div id="mark"><span></span></div></div><span id="first"></span>
+   <input type="range" id="vertical" aria-label="Cut year" orient="vertical">
+  </div>
+  <div id="handle" role="slider" tabindex="0" aria-label="Drag the cutting plane" aria-orientation="vertical" data-icon="drag" hidden></div>
+  <div id="tooltip" hidden></div>
+  <p class="hint" id="hint">Drag to rotate &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Select any territory</p>
+  <div id="fallback" hidden>3D needs WebGL 2. The map, timeline and downloads are available below.</div>
+ </section>
+ <aside>
+  <div class="row yearrow">
+    <div><div class="eyebrow">Selected year</div><button id="date" title="Enter a year"></button>
+     <form id="jump" hidden><input id="year" aria-label="Year such as 44 BC" autocomplete="off" required><button class="solid">Go</button></form>
+    </div>
+    <div class="row"><button class="line" id="prev" title="Previous year" data-icon="left"></button><button class="line" id="next" title="Next year" data-icon="right"></button></div>
+  </div>
+  <div id="mapBox">
+    <canvas id="map" aria-label="Territories at the selected year"></canvas>
+    <div id="north">N <svg viewBox="0 0 12 18"><path d="M6 1 1 17l5-4 5 4z" fill="currentColor"/></svg></div>
+    <div id="maptools" class="switch"><button data-icon="plus" id="mapPlus" title="Zoom map in"></button><button data-icon="minus" id="mapMinus" title="Zoom map out"></button><button data-icon="fit" id="mapFit" title="Fit map"></button></div>
+  </div>
+  <div id="selection" hidden>
+   <div class="row"><i></i><h2 id="chosen"></h2><button id="compare">Compare</button><button id="clear" title="Clear selection" data-icon="close"></button></div>
+   <div id="description"></div>
+   <div id="pair" class="row" hidden><button id="swap"><i></i><span></span></button><button id="removePeer" title="Remove comparison" data-icon="close"></button></div>
+   <div id="bridgePanel">
+    <label><input type="checkbox" role="switch" id="showBridges"><span class="goldBar"></span>Island bridges</label>
+    <small id="bridgeStatus" role="status"></small>
+   </div>
+   <div class="row actions"><button class="line" id="isolate" data-icon="fit">Isolate</button><button class="solid" id="download" data-icon="download">Download mesh</button></div>
+  </div>
+  <div id="explore" class="row"><div class="eyebrow" id="count"></div><button id="all"></button></div>
+  <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Find any empire or nation" aria-label="Search all years" autocomplete="off"></label>
+  <div id="results" tabindex="0" aria-label="Polities"></div>
+ </aside>
+</main>
+<footer>
+ <div id="playback"><button id="play" data-icon="play" title="Play timeline"></button><button id="speed" class="line" title="Playback speed">1×</button></div>
+ <div id="timelineBox">
+  <div class="row"><div class="eyebrow" id="measure">Mapped polities over time</div>
+   <select id="range" aria-label="Timeline range"><option value="all">All years</option><option value="ancient">3400 BC – AD 500</option><option value="middle">AD 500 – 1500</option><option value="recent">AD 1500 – 2024</option><option value="modern">AD 1800 – 2024</option><option value="custom">Custom dates…</option></select>
+  </div>
+  <div id="plot"><canvas id="curve"></canvas><i id="pin"></i><input id="timeline" aria-label="Timeline year" type="range"></div><div id="ticks"></div>
+ </div>
+</footer>
+<dialog id="limits">
+ <form id="limitsForm">
+  <div class="row"><h2>View limits</h2><button type="button" data-dismiss data-icon="close" title="Cancel"></button></div>
+  <fieldset id="limitBody">
+   <div class="row"><h3>Map area</h3><button type="button" id="areaClear">Whole map</button></div>
+   <small>Drag a rectangle to crop the map. Scroll or zoom to your selection to refine it.</small>
+   <div id="areaBox"><canvas id="areaMap" aria-label="Draw the area to keep"></canvas></div>
+   <div class="row"><small id="areaValue"></small><button class="line" type="button" id="areaZoom">Zoom to selection</button></div>
+   <div class="row"><h3>Years</h3><button type="button" id="allDates">All years</button></div>
+   <div class="row"><label class="field">From<input id="limitFrom" required></label><label class="field">To<input id="limitTo" required></label></div>
+   <small>Both limits trim the 3D view. Mesh downloads use the selected map area and default to the visible year range.</small>
+   <p class="error" id="limitError" role="alert"></p>
+   <div class="row end"><button type="button" id="clearLimits">Reset both</button><button class="solid" id="limitApply">Apply limits</button></div>
+  </fieldset>
+ </form>
+</dialog>
+<dialog id="options">
+ <form method="dialog" id="settingsForm">
+  <div class="row"><h2>Settings</h2><button type="button" data-dismiss data-icon="close" title="Cancel settings"></button></div>
+  <div id="settingsTabs" class="row">
+   <button id="mapTab" type="button" aria-controls="settingsContent">Map &amp; print</button>
+   <button id="groupsTab" type="button" aria-controls="grouping">Political groupings</button>
+  </div>
+  <div id="settingsContent" class="scroll">
+    <label class="setting"><div><b>Print units</b><small>Time scale, map scale and physical dimensions</small></div><select id="units" aria-label="Print units"><option value="mm">Millimetres</option><option value="in">Inches</option></select></label>
+    <fieldset id="projection">
+     <legend>Map projection</legend>
+     <div class="projectionGrid">__PREVIEWS__</div>
+     <small id="projectionInfo" aria-live="polite"></small>
+     <small id="cropNotice" hidden>Changing projection will clear the current map crop.</small>
+    </fieldset>
+    <label class="setting"><div><b>Show overlapping collections</b><small>Include parenthesised entries such as (British Empire) alongside their members.</small></div><input type="checkbox" id="aggregate"></label>
+  </div>
+  <div id="grouping" hidden>
+    <div class="row groupTools">
+      <button type="button" id="split">Separate all</button>
+      <button type="button" id="combine">Group presets</button>
+      <button type="button" id="expandEmpires" title="Add all available empire members to the European presets">Include all empires</button>
+      <div class="spacer"></div><button id="create" type="button" class="line" data-icon="plus">New group</button>
+    </div>
+    <div id="groupBrowser">
+      <div id="directory">
+        <input id="groupSearch" type="search" placeholder="Find a group or member" aria-label="Find a group or member">
+        <div id="groups"></div>
+      </div>
+      <div id="groupDetail">
+        <div class="row"><h3 id="groupTitle"></h3><div class="spacer"></div><button type="button" id="editGroup" class="line">Edit</button></div>
+        <small id="groupSummary" aria-live="polite"></small>
+        <div class="row" id="groupModes">
+          <button type="button" id="groupOff">Separate</button>
+          <button type="button" id="groupHome">Home states</button>
+          <button type="button" id="groupAll">Whole empire</button>
+        </div>
+        <label id="romeOption" class="row"><input type="checkbox" id="joinRome">Combine Eastern and Western Rome</label>
+        <div id="groupSections"></div>
+      </div>
+    </div>
+    <small id="groupHint">Checked records share one colour and mesh. Unchecked records stay separate.</small>
+  </div>
+  <div id="editor" class="scroll" hidden>
+    <label class="field">Group name<input id="groupName" maxlength="70" autocomplete="off"></label>
+    <div class="row"><h3 id="memberCount"></h3><button type="button" id="empty">Clear members</button></div>
+    <div id="members"></div>
+    <input type="search" id="filter" placeholder="Search all political identities" autocomplete="off">
+    <div id="candidates"></div>
+  </div>
+  <p class="error" id="settingsError" role="alert"></p>
+  <div class="row end"><button type="button" id="defaults">Reset settings</button><button id="delete" type="button" hidden>Delete group</button><div class="spacer"></div><button type="button" id="cancel">Cancel</button><button class="solid" id="apply">Apply settings</button></div>
+ </form>
+</dialog>
+<dialog id="export">
+ <div class="row"><h2>Download mesh</h2><button data-dismiss data-icon="close" title="Close"></button></div>
+ <h3 id="exportTitle"></h3><p id="exportPeriod"></p>
+ <div class="row"><label class="field">Format<select id="format"><option value="3mf">3MF</option><option value="stl">Binary STL</option></select></label>
+ <label class="field">Time span<select id="duration"><option value="full">Entire history</option><option value="slice">Through selected year</option><option value="current">Selected year only</option><option value="range">Timeline range</option></select></label></div>
+ <div class="row"><label class="field"><span id="mapUnit">Projected km per mm</span><input type="number" min="0" step="any" id="km"></label><label class="field"><span id="rateUnit">mm per century</span><input type="number" min="0" step="any" id="rate"></label></div>
+ <div class="row"><button id="desktop" class="line">Fit 160 mm</button><button id="standard" class="line">Shared scale</button></div>
+ <div id="dimensions"></div>
+ <div id="exportSettings">
+  <label><input type="checkbox" id="downPrint"> Time runs down</label>
+  <label><input type="checkbox" id="bridges"> Connect islands at acquisition and loss</label>
+  <div id="bridgeSettings" hidden>
+   <label class="row"><span id="widthUnit">Bridge thickness (mm)</span><input id="bridgeWidth" type="number" value="1.2" min="0" step="any"></label>
+   <small>Bars join detached pieces at their first and last mapped years. Brief occupations can share a bar. Pieces split by the projection count as islands. Preview long spans and check supports.</small>
+   <button id="previewExport" class="line">Preview in 3D</button>
+  </div>
+ </div>
+ <small id="pairExport" hidden>Both models use the same origin and default scales. Switch to the other history to download it separately. Import together without auto-arranging.</small>
+ <small>Each year has one layer of thickness. Some pieces may remain detached. Check wall thickness, orientation and supports before printing. STL uses millimetres.</small>
+ <div class="end row"><span id="message" role="status"></span><button class="solid" id="save" data-icon="download">Download</button></div>
+</dialog>
+<dialog id="interval">
+ <form id="datesForm"><h2>Timeline range</h2><p>Use dates such as 264 BC or AD 476.</p>
+ <div class="row"><label class="field">From<input id="from" required></label><label class="field">To<input id="to" required></label></div><p id="dateError" class="error"></p>
+ <div class="row end"><button type="button" data-dismiss>Cancel</button><button class="solid">Set range</button></div></form>
+</dialog>
+<dialog id="about">
+ <div class="row"><h2>Reading the atlas</h2><button data-dismiss data-icon="close" title="Close"></button></div>
+ <p>Time runs upwards by default. Set the height of a century with the slider or type a value. Changing views resets the scale to Auto. Change print units in Settings. View limits crops the map and years together or separately. The plane cuts the model at the end of the selected year. Click the year to type a date. Arrow keys step through years, and Space plays the timeline. Drag to orbit, right-drag to pan, and scroll or pinch to zoom.</p>
+ <p>Pick a territory on the map, sculpture or list. Choose Compare and select a second history to isolate the pair. Click the second name to switch the download target. Search includes all years. Isolate frames its entire history and adjusts the vertical scale. Presets start grouped. In Settings, open Political groupings to combine European empires, choose individual territories, or separate Eastern and Western Rome (combined by default). Dates show the first and last records and can include gaps. Groupings are editable interpretations.</p>
+ <p>Choose a map preview in Settings. North Pole and South Pole use Lambert azimuthal equal-area maps. Shapes are most accurate near the chosen pole and stretch along the outer rim. Pacific-centred Plate Carrée cuts at Greenwich. Interrupted sinusoidal divides the map into six lobes. Pieces on opposite sides of a cut remain separate, like islands. Optional bridges can span long distances. Web Mercator stops near 85° north and south.</p>
+ <p>Turn on Island bridges to isolate the selection and see its connecting bars in gold. The slice reveals bars as time passes. In Download mesh, select Preview in 3D to try a different thickness, period or scale. Gold is a preview colour only.</p>
+ <p>China spans 2100 BC to AD 2024. For 1279–1293 the atlas gives only a Mongol Empire outline. The China preset estimates early Yuan territory by intersecting that outline with the first mapped Yuan territory in 1294. Removing Yuan returns that area to the Mongol Empire. Republic of China records from 1950 onward remain separate.</p>
+ <p>The atlas uses all 12,869 POLITY records from Cliopatria v0.2.2, covering 1,594 names and 508 start dates. Parenthesised collections can overlap other political units. Blank space means no displayed coverage. Borders are approximate, especially in antiquity. The atlas holds each mapped boundary for its recorded interval. As in the original models, the first and last Roman outlines extend to 753 BC and AD 476, and Carthage ends in 146 BC. There is no year zero.</p>
+ <p>The world overview simplifies coastlines and omits small fragments. The map, isolated solids and exports use finer outlines. Export edges are buffered by 120–170 m to reduce tangencies. These models may overlap and have no mechanical clearance. Colours identify political histories. The chart counts visible identities, or shows recorded area in isolation. Simultaneous records may overlap.</p>
+ <small>Adapted from <a href="https://github.com/Seshat-Global-History-Databank/cliopatria/tree/v0.2.2" target="_blank" rel="noopener">Cliopatria</a>, Bennett et al., Seshat Global History Databank, <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>. Reprojected, generalised, grouped and extruded. Modern coastlines from Natural Earth. Built with Three.js, Earcut, Manifold and fflate.</small>
+</dialog>
+<div id="loading"><div class="brandText">World through time</div><p id="progress">Preparing the historical atlas…</p></div>
+__ARCHIVES__
+<script type="application/octet-stream" id="wasm">__WASM__</script>
+<script type="text/plain" id="worker">__WORKER__</script>
+<script>/*CODE*/</script>
+<!-- __LICENSES__ -->
+</body></html>

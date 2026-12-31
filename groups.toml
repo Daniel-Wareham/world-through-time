@@ -1,0 +1,24 @@
+# Inclusive historical dates, negative for BC. Zero is never a civil year.
+# Names must exactly match Cliopatria POLITY records. Overlaps are unioned.
+[rome]
+members = ["Roman Kingdom", "Roman Republic", "Roman Empire", "Western Roman Empire"]
+start = -753
+end = 476
+extend_first = 3
+extend_last = 1
+
+# A second interpretation, keeping the East until the same cutoff.
+[rome-both]
+members = ["Roman Kingdom", "Roman Republic", "Roman Empire", "Western Roman Empire", "Eastern Roman Empire"]
+start = -753
+end = 476
+extend_first = 3
+
+# Two consecutive dynasties for demonstrating separate and combined builds.
+[ming-qing]
+members = ["Ming Dynasty", "Qing Dynasty"]
+
+# Use the mapped start and cut the atlas's last interval at the fall of Carthage.
+[carthage]
+members = ["Carthage"]
+end = -146

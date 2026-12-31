@@ -1,0 +1,34 @@
+[
+  {
+    "file": "carthage-scale.stl",
+    "faces": 58378,
+    "watertight": true,
+    "winding_consistent": true,
+    "self_intersecting_faces": 0,
+    "solids": 13,
+    "internal_shells": 0,
+    "main_height_mm": 50.400001525878906,
+    "size_mm": [
+      89.1193618774414,
+      58.36453628540039,
+      50.400001525878906
+    ],
+    "volume_mm3": 7125.534812289804
+  },
+  {
+    "file": "carthage-scale.3mf",
+    "faces": 58378,
+    "watertight": true,
+    "winding_consistent": true,
+    "self_intersecting_faces": 0,
+    "solids": 13,
+    "internal_shells": 0,
+    "main_height_mm": 50.400001525878906,
+    "size_mm": [
+      89.1193618774414,
+      58.36453580856323,
+      50.400001525878906
+    ],
+    "volume_mm3": 7125.534810394242
+  }
+]

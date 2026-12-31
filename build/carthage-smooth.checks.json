@@ -1,0 +1,34 @@
+[
+  {
+    "file": "carthage-smooth.stl",
+    "faces": 88308,
+    "watertight": true,
+    "winding_consistent": true,
+    "self_intersecting_faces": 0,
+    "solids": 10,
+    "internal_shells": 0,
+    "main_height_mm": 50.400001525878906,
+    "size_mm": [
+      79.13580322265625,
+      48.967288970947266,
+      50.400001525878906
+    ],
+    "volume_mm3": 6822.220841537907
+  },
+  {
+    "file": "carthage-smooth.3mf",
+    "faces": 88308,
+    "watertight": true,
+    "winding_consistent": true,
+    "self_intersecting_faces": 0,
+    "solids": 10,
+    "internal_shells": 0,
+    "main_height_mm": 50.400001525878906,
+    "size_mm": [
+      79.13580322265625,
+      48.967289686203,
+      50.400001525878906
+    ],
+    "volume_mm3": 6822.220957694258
+  }
+]
