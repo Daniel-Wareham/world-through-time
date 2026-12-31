@@ -77,8 +77,8 @@ for (const projection of [
           assert.ok(Math.abs(ring[i] - ring.at(i - 2)) < extent[0] * 100, 'Edge across the map');
         }
       }
-  validate(edited, names);
   indexAffiliations(data);
+  validate(edited, names);
   const settings = defaultSettings();
   assert.equal(settings.joinRome, true);
   const split = { ...settings, joinRome: false };
@@ -118,7 +118,19 @@ for (const projection of [
   }
   assert.equal(next, 2025);
   const taiwan = rows.find((r) => r[6] === 'Q865' && r[2] === 2024);
-  assert.equal(cat.byId[taiwan[0]].name, 'Republic of China');
+  const label = 'Republic of China (Taiwan)';
+  assert.equal(names[taiwan[0]], label);
+  assert.equal(cat.byId[taiwan[0]].name, 'China');
+  assert.ok(china.index.includes('taiwan'));
+  const earlier = rows.find((r) => r[6] === 'Q13426199' && r[2] === 1949);
+  const detached = defaultSettings();
+  const group = detached.groups.find((g) => g.preset === 'China');
+  group.members = group.members.filter((m) => m !== label);
+  const customCat = catalogue(data, restoreSettings(detached, names, projection));
+  assert.equal(customCat.byId[earlier[0]].name, 'China');
+  assert.equal(customCat.byId[taiwan[0]].name, label);
+  assert.equal(customCat.byId[taiwan[0]].lo, 1950);
+  assert.ok(exportRows(china, 2024, 2024).some((row) => row[0] === taiwan[0]));
   assert.equal(cat.byId[data.yuanId].name, 'China');
   const ungrouped = catalogue(data, { groups: [] });
   assert.equal(ungrouped.byId[data.yuanId].name, 'Mongol Empire');

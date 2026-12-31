@@ -1,3 +1,4 @@
+import { taiwan } from './china.js';
 // Named Cliopatria records, never the overlapping parenthesised summaries.
 // Home is the existing succession of states. The other sets are optional
 // editorial suggestions and can be changed one record at a time.
@@ -112,14 +113,14 @@ export const affiliations = { Qatar: [1916, 1972], 'Emirate of Kuwait': [1922, 1
 export function indexAffiliations(data) {
   if (data.outsidePreset) return;
   data.outsidePreset = new Map();
-  const periods = [
-    ...Object.entries(affiliations).map(([name, years]) => ['England and Britain', name, years]),
-    ['China', 'Republic of China', [1912, 1949]],
-  ];
-  for (const [preset, name, [start, end]] of periods) {
+  // Cliopatria uses the same name for two distinct Wikidata IDs.
+  // Expose the later record separately in search and the membership editor.
+  const taiwanId = data.names.push(taiwan) - 1;
+  for (const row of data.rows) if (row[6] === 'Q865') row[0] = taiwanId;
+  for (const [name, [start, end]] of Object.entries(affiliations)) {
     const id = data.names.indexOf(name);
     const outside = data.names.push(name) - 1;
-    data.outsidePreset.set(outside, preset);
+    data.outsidePreset.set(outside, 'England and Britain');
     for (const row of data.rows)
       if (row[0] === id && (row[2] < start || row[1] > end)) row[0] = outside;
   }

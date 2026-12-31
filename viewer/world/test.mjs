@@ -1,3 +1,4 @@
+import { indexAffiliations } from './empires.js';
 import { bounds, desktop } from './sizing.js';
 import Module from 'manifold-3d';
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -18,22 +19,26 @@ import {
 import assert from 'node:assert/strict';
 const api = await Module();
 api.setup();
-const { names, rows, parts } = JSON.parse(gunzipSync(readFileSync('build/world-data.json.gz')));
+const data = JSON.parse(gunzipSync(readFileSync('build/world-data.json.gz')));
+const { names, rows, parts } = data;
 assert.equal(names.length, 1594);
 assert.equal(rows.length, 12869);
 assert.equal(Math.min(...rows.map((r) => r[1])), first);
 assert.equal(Math.max(...rows.map((r) => r[2])), last);
 for (let i = first; i <= last; i++) assert.equal(parseYear(date(i)), i);
 assert.ok(Number.isNaN(parseYear('0')));
-validate(presets, names);
+// Keep the raw atlas intact for the per-source mesh audit below.
+const indexed = { ...data, names: [...names], rows: rows.map((row) => [...row]) };
+indexAffiliations(indexed);
+validate(presets, indexed.names);
 assert.throws(() =>
   validate(
     [...presets, { name: 'Duplicate polity', on: true, members: ['Ming Dynasty', 'Carthage'] }],
-    names,
+    indexed.names,
   ),
 );
-const grouped = catalogue({ names, rows }, { groups: presets });
-const separate = catalogue({ names, rows }, { groups: [] });
+const grouped = catalogue(indexed, { groups: presets });
+const separate = catalogue(indexed, { groups: [] });
 const entry = (c, n) => c.byId[names.indexOf(n)];
 assert.equal(entry(grouped, 'Ming Dynasty'), entry(grouped, 'Qing Dynasty'));
 assert.notEqual(entry(separate, 'Ming Dynasty'), entry(separate, 'Qing Dynasty'));

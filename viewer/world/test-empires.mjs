@@ -14,16 +14,36 @@ const at = (cat, name, year) => {
   assert.ok(r, name + ' ' + year);
   return cat.byId[r[0]];
 };
-const base = catalogue(data, { groups: presets });
-assert.equal(at(base, 'Qatar', 1914), at(base, 'Qatar', 1920));
-assert.notEqual(at(base, 'United Kingdom', 1913), at(base, 'British Raj', 1913));
-const groups = presets.map((g) =>
-  empires[g.preset] ? { ...g, on: true, members: empireMembers(empires[g.preset]) } : g,
+const groups = presets;
+const families = groups.filter((g) => empires[g.preset]);
+assert.equal(families.length, 13);
+for (const g of families) {
+  assert.equal(g.on, true);
+  assert.deepEqual(g.members, empireMembers(empires[g.preset]));
+}
+const legacy = structuredClone(groups);
+for (const g of legacy) {
+  const family = empires[g.preset];
+  if (family?.home.length === 1) g.on = false;
+  else if (family) g.members = [...family.home];
+  if (g.preset === 'China') g.members = g.members.filter((n) => n !== 'Republic of China (Taiwan)');
+}
+assert.deepEqual(startupGroups(legacy, 3), groups);
+const custom = { name: 'My history', on: true, members: ['British Raj', 'Canada'] };
+const upgradedBritish = startupGroups([...legacy, custom], 3).find(
+  (g) => g.preset === 'England and Britain',
 );
+assert.ok(upgradedBritish.on && !upgradedBritish.members.includes('British Raj'));
+assert.ok(upgradedBritish.members.includes('British Africa'));
+const homeOnly = structuredClone(groups);
+homeOnly.find((g) => g.preset === 'France').members = [...empires.France.home];
+assert.deepEqual(startupGroups(homeOnly), homeOnly);
 validate(groups, names);
 assert.deepEqual(startupGroups(groups), groups);
 const all = catalogue(data, { groups });
 const british = at(all, 'United Kingdom', 1913);
+assert.notEqual(at(all, 'Qatar', 1914), at(all, 'Qatar', 1920));
+assert.equal(at(all, 'Kingdom of Belgium', 1913), at(all, 'Belgian Congo', 1913));
 for (const name of ['British Raj', 'British Colonial Empire', 'British Africa', 'British Empire'])
   assert.equal(at(all, name, 1913), british);
 assert.equal(at(all, 'Kingdom of England', 1550), british);

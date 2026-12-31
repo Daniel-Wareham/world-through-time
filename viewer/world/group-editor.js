@@ -36,7 +36,6 @@ export function grouping(data, edit) {
   let draft, current;
   const range = (name) =>
     (current.preset === 'England and Britain' && affiliations[name]) ||
-    (current.preset === 'China' && name === 'Republic of China' && [1912, 1949]) ||
     (current.preset === 'China' && name === 'Yuan Dynasty' && [1279, dates.get(name)[1]]) ||
     dates.get(name);
   const otherGroups = (g) =>

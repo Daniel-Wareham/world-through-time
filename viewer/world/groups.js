@@ -1,4 +1,4 @@
-import { chinaMembers, migrateChina } from './china.js';
+import { chinaMembers, migrateChina, taiwan } from './china.js';
 import { empires, empireMembers } from './empires.js';
 // Editable editorial selections. Parallel and rival regimes are included only
 // where explicitly named. No implied historical continuity across missing years.
@@ -35,11 +35,40 @@ export const presets = [
   ['Babylonia · combined', 'Babylonia|Neo-Babylonian Empire'],
 ].map(([name, list]) => ({ preset: name, name, on: true, members: list.split('|') }));
 
-// Existing home histories remain the starting point. Belgium has a single
-// home record, so it only forms a group once the Congo is included.
 for (const [name, family] of Object.entries(empires)) {
-  const on = family.home.length >= 2;
-  presets.push({ preset: name, name, on, members: on ? [...family.home] : empireMembers(family) });
+  presets.push({ preset: name, name, on: true, members: empireMembers(family) });
+}
+
+const groupVersion = 4;
+
+// Upgrade the previous defaults once. Leave hand-picked subsets alone and
+// never take records that have been assigned to another active group.
+function expandOldDefaults(groups) {
+  const taken = new Set(groups.filter((g) => g.on).flatMap((g) => g.members));
+  for (const group of groups) {
+    const family = empires[group.preset];
+    if (
+      group.preset === 'China' &&
+      group.members.includes('Republic of China') &&
+      !group.members.includes(taiwan) &&
+      !taken.has(taiwan)
+    ) {
+      group.members.push(taiwan);
+    }
+    if (!family) continue;
+    const oldHome =
+      group.members.length === family.home.length &&
+      family.home.every((name) => group.members.includes(name));
+    const oldBelgium = group.preset === 'Belgium' && !group.on;
+    if (!oldHome && !oldBelgium) continue;
+    const available = empireMembers(family).filter(
+      (name) => (group.on && group.members.includes(name)) || !taken.has(name),
+    );
+    if (available.length >= 2) {
+      group.members = available;
+      group.on = true;
+    }
+  }
 }
 
 export function displayGroup(g) {
@@ -55,7 +84,7 @@ export function romanGroups(groups) {
 
 // Custom groups have priority over a conflicting default. Preserve edited
 // names and membership, including groups saved before preset IDs existed.
-export function startupGroups(groups, version = 3) {
+export function startupGroups(groups, version = groupVersion) {
   const restored = structuredClone(groups);
   if (version < 3) migrateChina(restored);
   const east = restored.find((g) => (g.preset || g.name) === 'Eastern Rome');
@@ -81,6 +110,7 @@ export function startupGroups(groups, version = 3) {
       )
         restored.push(structuredClone(p));
     }
+  if (version < 4) expandOldDefaults(restored);
   const assigned = new Set(restored.filter((g) => !g.preset && g.on).flatMap((g) => g.members));
   const defaults = restored.filter((g) => g.preset).sort((a, b) => Number(b.on) - Number(a.on));
   for (const g of defaults) {
@@ -93,7 +123,7 @@ export function startupGroups(groups, version = 3) {
 
 export function defaultSettings() {
   return {
-    groupVersion: 3,
+    groupVersion,
     projection: 'earth',
     joinRome: true,
     century: null,

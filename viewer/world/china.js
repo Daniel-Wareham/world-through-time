@@ -1,5 +1,6 @@
 // The dates and names follow the pinned atlas. The sections are editing
 // shortcuts, not exclusive historical periods or claims about sovereignty.
+export const taiwan = 'Republic of China (Taiwan)';
 export const chinaSections = [
   ['Early dynasties', 'Xia Dynasty|Shang Dynasty|Zhou Dynasty|Eastern Zhou'],
   [
@@ -29,7 +30,8 @@ export const chinaSections = [
   ['Ming and Qing', 'Ming Dynasty|Shun Dynasty|Southern Ming|Later Jin Dynasty|Qing Dynasty'],
   [
     'From 1912',
-    "Republic of China|Empire of China|Kuomintang|Chinese Communists|Anti-Kuomintang Coalition|Communist Party of China|People's Republic of China",
+    "Republic of China|Empire of China|Kuomintang|Chinese Communists|Anti-Kuomintang Coalition|Communist Party of China|People's Republic of China|" +
+      taiwan,
   ],
 ].map(([label, list]) => [label, list.split('|')]);
 
