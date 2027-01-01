@@ -22,9 +22,14 @@
 }
 body {
   margin: 0;
+}
+/* Keep nodes added to the body by browser extensions out of the atlas grid. */
+#atlas {
+  height: 100vh;
   height: 100dvh;
   min-height: 630px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 70px minmax(0, 1fr) 137px;
 }
 header,
@@ -811,7 +816,7 @@ input:not([type='range'], [type='checkbox'], [type='radio']),
   z-index: 12;
 }
 @media (max-height: 820px) and (min-width: 761px) {
-  body {
+  #atlas {
     grid-template-rows: 59px minmax(0, 1fr) 112px;
   }
   #plot {
@@ -834,9 +839,10 @@ input:not([type='range'], [type='checkbox'], [type='radio']),
   }
 }
 @media (max-width: 760px) {
-  body {
+  #atlas {
     height: auto;
     display: block;
+    min-height: 100vh;
     min-height: 100dvh;
   }
   header {
