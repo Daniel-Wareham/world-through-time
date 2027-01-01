@@ -1,3 +1,4 @@
+import { runJob } from './jobs.js';
 import { date, parseYear, period } from './groups.js';
 import { $ } from './ui.js';
 import { size } from './map.js';
@@ -5,7 +6,7 @@ import { size } from './map.js';
 export function limitDialog(data, source, apply) {
   const canvas = $('areaMap'),
     dialog = $('limits');
-  let rect, view, start, job, limits;
+  let rect, view, start, cancelJob, limits;
   function point(x, y) {
     return [
       Math.max(
@@ -108,8 +109,8 @@ export function limitDialog(data, source, apply) {
     if (dialog.open) frame(rect);
   }).observe(canvas);
   function finish() {
-    job?.terminate();
-    job = null;
+    cancelJob?.();
+    cancelJob = null;
     $('limitBody').disabled = false;
     $('limitApply').textContent = 'Apply limits';
   }
@@ -137,20 +138,16 @@ export function limitDialog(data, source, apply) {
     $('limitApply').textContent = 'Clipping…';
     $('limitBody').disabled = true;
     try {
-      const url = URL.createObjectURL(
-        new Blob([$('worker').textContent], { type: 'text/javascript' }),
+      cancelJob = runJob(
+        { ...source, region: rect },
+        {
+          fail,
+          done(result) {
+            cancelJob = null;
+            accept(result);
+          },
+        },
       );
-      job = new Worker(url);
-      URL.revokeObjectURL(url);
-      job.onmessage = (e) => (e.data.error ? fail(e.data.error) : accept(e.data));
-      job.onerror = (e) => fail(e.message);
-      job.postMessage({
-        wasm: Uint8Array.from(atob($('wasm').textContent), (c) => c.charCodeAt(0)),
-        region: rect,
-        rows: source.rows,
-        parts: source.parts,
-        coarse: source.coarse,
-      });
     } catch (e) {
       fail(e.message);
     }

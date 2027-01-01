@@ -78,21 +78,26 @@ export function fuse(api, rows, parts, progress = () => {}, bridges = null) {
   }
 }
 
-// Check the directed index edges of the assembled surface, including cavities.
+// Encode each undirected edge once per incident face, with the orientation
+// in the low bit. Sorting keeps memory bounded at eight bytes per edge use.
 export function check({ xyz, faces }) {
-  const edges = new Map(),
-    n = xyz.length / 3;
-  if (!faces.length || !xyz.every(Number.isFinite)) throw new Error('Empty or invalid surface');
+  const n = xyz.length / 3;
+  if (!faces.length || faces.length % 3 || !Number.isInteger(n) || !xyz.every(Number.isFinite))
+    throw new Error('Empty or invalid surface');
+  if (!Number.isSafeInteger(2 * n * n)) throw new Error('Too many vertices to check');
+  const edges = new Float64Array(faces.length);
   for (let i = 0; i < faces.length; i += 3) {
     for (let j = 0; j < 3; j++) {
-      const a = faces[i + j],
-        b = faces[i + ((j + 1) % 3)];
-      if (a === b || a >= n || b >= n) throw new Error('Invalid triangle');
-      if (!edges.delete(b * n + a)) {
-        if (edges.has(a * n + b)) throw new Error('Non-manifold edge');
-        edges.set(a * n + b, 1);
-      }
+      const a = faces[i + j];
+      const b = faces[i + ((j + 1) % 3)];
+      if (!Number.isInteger(a) || a < 0 || a >= n || a === b) throw new Error('Invalid triangle');
+      edges[i + j] = a < b ? 2 * (a * n + b) : 2 * (b * n + a) + 1;
     }
   }
-  if (edges.size) throw new Error('Open surface');
+  edges.sort();
+  for (let i = 0; i < edges.length; i += 2) {
+    const key = edges[i];
+    if (key % 2 || edges[i + 1] !== key + 1)
+      throw new Error('Open, inconsistently wound or non-manifold surface');
+  }
 }

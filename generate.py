@@ -14,6 +14,7 @@ from solid import Grid, Settings, finish, surface
 
 
 def generate(config, settings, output, tolerance):
+    settings.validate(tolerance)
     rows = list(atlas.records(config["members"]))
     frames = atlas.timeline(rows, config)
     grid = Grid(rows, settings)
@@ -26,26 +27,12 @@ def generate(config, settings, output, tolerance):
     mesh, stats = finish(body, grid, frames[0].first, tolerance)
     if not mesh.is_volume:
         raise ValueError("Open or inconsistently oriented mesh")
-    output.parent.mkdir(exist_ok=True, parents=True)
-    # Stage exports and validate both before replacing any previous model.
-    with tempfile.TemporaryDirectory(dir=output.parent) as folder:
-        files = []
-        for suffix in [".stl", ".3mf"]:
-            path = Path(folder) / ("model" + suffix)
-            mesh.export(path)
-            saved = trimesh.load_mesh(path)
-            if not saved.is_volume or not np.allclose(mesh.extents, saved.extents, atol=0.0001):
-                raise ValueError(f"{path} failed round-trip validation")
-            files.append(path)
-        for path in files:
-            path.replace(output.with_suffix(path.suffix))
     stats.update(
         dimensions_mm=mesh.extents.tolist(),
         volume_mm3=float(mesh.volume),
         triangles=len(mesh.faces),
         watertight=bool(mesh.is_watertight),
     )
-    print(json.dumps(stats, indent=2))
     metadata = {
         "credit": atlas.CREDIT,
         "source": atlas.URL,
@@ -59,7 +46,26 @@ def generate(config, settings, output, tolerance):
         ],
         "records": [r for r, _ in rows],
     }
-    output.with_suffix(".json").write_text(json.dumps(metadata, indent=2) + "\n")
+    write_model(output, mesh, metadata)
+    print(json.dumps(stats, indent=2))
+
+
+def write_model(output, mesh, metadata):
+    output.parent.mkdir(exist_ok=True, parents=True)
+    # Stage exports and validate both before replacing any previous model.
+    with tempfile.TemporaryDirectory(dir=output.parent) as folder:
+        files = []
+        for suffix in [".stl", ".3mf"]:
+            path = Path(folder) / ("model" + suffix)
+            mesh.export(path)
+            saved = trimesh.load_mesh(path)
+            if not saved.is_volume or not np.allclose(mesh.extents, saved.extents, atol=0.0001):
+                raise ValueError(f"{path} failed round-trip validation")
+            files.append(path)
+        sidecar = Path(folder) / "model.json"
+        sidecar.write_text(json.dumps(metadata, indent=2, allow_nan=False) + "\n")
+        for path in [*files, sidecar]:
+            path.replace(output.with_suffix(path.suffix))
 
 
 def main():
@@ -82,11 +88,10 @@ def main():
     config = atlas.group(args.name, args.groups)
     config.update({k: v for k, v in vars(args).items() if k in ("start", "end") and v is not None})
     s = Settings(**{k: vars(args)[k] for k in asdict(Settings())})
-    if (
-        min(s.cell_km, s.km_per_mm, s.mm_per_year) <= 0
-        or min(s.smooth_years, s.transition, s.stem_mm, s.min_volume, args.tolerance) < 0
-    ):
-        parser.error("Scales must be positive and thresholds non-negative")
+    try:
+        s.validate(args.tolerance)
+    except ValueError as error:
+        parser.error(str(error))
     output = args.output or Path("build") / args.name.lower().replace(" ", "-")
     generate(config, s, output, args.tolerance)
 

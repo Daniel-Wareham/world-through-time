@@ -1,3 +1,5 @@
+import { period } from '../years.js';
+export { date, period, parseYear } from '../years.js';
 import { partsOf } from './hierarchy.js';
 import { chinaMembers, migrateChina, taiwan } from './china.js';
 import { empires, empireMembers } from './empires.js';
@@ -168,8 +170,6 @@ export function restoreSettings(value, names, projection) {
 
 export const first = -3399,
   last = 2024;
-export const date = (t) => (t <= 0 ? 1 - t + ' BC' : 'AD ' + t);
-export const period = (a, b) => (a === b ? date(a) : date(a) + ' – ' + date(b));
 export const normalize = (s) =>
   s
     .normalize('NFD')
@@ -177,11 +177,6 @@ export const normalize = (s) =>
     .toLowerCase()
     .replace(/[^a-z0-9\u0080-\uffff]+/g, ' ')
     .trim();
-export const parseYear = (s) => {
-  const m = s.trim().match(/^(AD\s*|CE\s*|-)?(\d{1,5})\s*(BC[E]?|AD|CE)?$/i);
-  if (!m || +m[2] === 0) return NaN;
-  return m[1] === '-' || /^bc/i.test(m[3]) ? 1 - Number(m[2]) : Number(m[2]);
-};
 const swatches = [
   'b85732',
   '337e94',
@@ -236,7 +231,7 @@ const assigned = {
 export function colour(name) {
   let n = 37;
   for (const ch of name) n = (Math.imul(n, 31) + ch.charCodeAt(0)) >>> 0;
-  return '#' + (assigned[name] || swatches[n % swatches.length]);
+  return '#' + (Object.hasOwn(assigned, name) ? assigned[name] : swatches[n % swatches.length]);
 }
 export function validate(groups, names) {
   const chosen = new Set(),

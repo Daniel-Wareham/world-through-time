@@ -1,3 +1,4 @@
+import { date, parseYear } from './years.js';
 import { geometry, makeSlicer } from './section.js';
 import { colours, drawLayers, translateCut } from './layers.js';
 import { createScene } from './scene.js';
@@ -5,7 +6,6 @@ import { createScene } from './scene.js';
 const $ = (id) => document.getElementById(id);
 const { models, title, year } = JSON.parse($('payload').textContent);
 $('payload').remove();
-const date = (t) => (t <= 0 ? 1 - t + ' BC' : 'AD ' + t);
 const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
 let model,
   land,
@@ -434,12 +434,8 @@ $('date').onclick = () => edit(true);
 $('year').oninput = () => $('year').setCustomValidity('');
 $('jump').onsubmit = (e) => {
   e.preventDefault();
-  const match = $('year')
-    .value.trim()
-    .match(/^(AD\s*|CE\s*|-)?(\d{1,5})\s*(BC[E]?|AD|CE)?$/i);
-  const n = match && Number(match[2]);
-  const t = match && (match[1] === '-' || /^BC/i.test(match[3])) ? 1 - n : n;
-  if (!n || t < model.lo || t > model.hi) {
+  const t = parseYear($('year').value);
+  if (!(t >= model.lo && t <= model.hi)) {
     $('year').setCustomValidity(
       'Enter a year from ' + date(model.lo) + ' to ' + date(model.hi) + ', skipping zero.',
     );

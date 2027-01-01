@@ -12,7 +12,7 @@ import {
 } from './groups.js';
 import { branches, destination, partsOf, route, releaseSingles } from './hierarchy.js';
 import { indexAffiliations } from './empires.js';
-import { readSettings, saveSettings } from './ui.js';
+import { readSettings, saveSettings } from './settings.js';
 import { exportRows } from './sizing.js';
 
 const data = JSON.parse(gunzipSync(readFileSync('build/world-data.json.gz')));
@@ -20,6 +20,12 @@ indexAffiliations(data);
 const { names } = data;
 const find = (catalog, name) => catalog.byId[names.indexOf(name)];
 const settings = defaultSettings();
+const china = settings.groups.find((g) => g.preset === 'China');
+const before = branches(china);
+branches(china).push(['Added records', ['Canada']]);
+assert.deepEqual(branches(china), before);
+assert.ok(!branches(china).some(([name]) => name === 'Added records'));
+assert.match(colour('constructor'), /^#[0-9a-f]{6}$/);
 const british = settings.groups.find((g) => g.preset === 'England and Britain');
 const regions = new Map(branches(british));
 const asia = regions.get('South Asia');

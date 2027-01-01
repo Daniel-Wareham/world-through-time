@@ -5,6 +5,7 @@ import gzip
 import json
 import shutil
 import subprocess
+import zlib
 from pathlib import Path
 
 import numpy as np
@@ -38,10 +39,31 @@ def encoded(path):
     return base64.b64encode(path.read_bytes()).decode("ascii")
 
 
-def thumbnail(path):
+def cached_projection(path, name, version):
+    """Read through the gzip checksum before reusing or publishing a cached map."""
+    try:
+        with gzip.open(path) as stream:
+            data = json.load(stream)
+    except (
+        FileNotFoundError,
+        gzip.BadGzipFile,
+        EOFError,
+        zlib.error,
+        UnicodeError,
+        json.JSONDecodeError,
+    ):
+        return None
+    if (
+        isinstance(data, dict)
+        and data.get("version") == version
+        and data.get("projection") == name
+    ):
+        return data
+    return None
+
+
+def thumbnail(data):
     """Draw the actual projected coastline and graticule without loading extra maps at runtime."""
-    with gzip.open(path) as stream:
-        data = json.load(stream)
     w, h = data["extent"]
     scale = 300 / w
     height = round(h * scale)
@@ -81,16 +103,15 @@ def build():
     previews = []
     for name in prepare.EXTENTS:
         path = prepare.output(name)
-        current = False
-        if path.exists():
-            with gzip.open(path) as stream:
-                current = stream.read(100).startswith(
-                    f'{{"version":{prepare.VERSION},"projection":"{name}"'.encode()
-                )
-        if not current:
+        data = cached_projection(path, name, prepare.VERSION)
+        if data is None:
             prepare.build(name)
+            data = cached_projection(path, name, prepare.VERSION)
+            if data is None:
+                raise ValueError(f"Could not build the {name} projection")
+        previews.append(thumbnail(data))
+        del data
         shutil.copyfile(path, site / f"{name}.bin")
-        previews.append(thumbnail(path))
         archives.append(
             f'<script type="application/octet-stream" id="archive-{name}">{encoded(path)}</script>'
         )
@@ -100,6 +121,7 @@ def build():
         for name in ["three", "manifold-3d", "earcut", "fflate"]
     )
     for token, value in [
+        ("__VERSION__", str(prepare.VERSION)),
         ("/*STYLE*/", (HERE / "style.css").read_text()),
         ("__LICENSES__", licenses.replace("--", "- -")),
         ("__WORKER__", bundle("worker.js")),

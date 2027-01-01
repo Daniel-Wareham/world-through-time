@@ -1,10 +1,10 @@
 import { phonePanels } from './mobile.js';
 import { home } from './hierarchy.js';
-import { indexAffiliations } from './empires.js';
+
 import { bridgePreview } from './preview.js';
 import { bounds, desktop, exportRows, displayLength, unitSize } from './sizing.js';
 import { limitDialog } from './limits.js';
-import { gunzipSync, strFromU8 } from 'fflate';
+
 import {
   first,
   last,
@@ -16,48 +16,20 @@ import {
   commonYear,
   contrastingColour,
 } from './groups.js';
-import {
-  $,
-  el,
-  icon,
-  setup,
-  readSettings,
-  saveSettings,
-  projections,
-  preferences,
-  exportsUI,
-} from './ui.js';
+import { $, el, icon, setup } from './ui.js';
+import { readSettings, saveSettings, preferences } from './settings.js';
+import { projections, readProjection, openingMap } from './archives.js';
+import { exportsUI } from './download.js';
 import { createWorld } from './scene.js';
 import { atlasMap, mapPaths, size } from './map.js';
 
-// The offline build embeds the same gzip payloads the website fetches on demand.
-async function readProjection(name) {
-  const raw = $('archive-' + name)?.textContent;
-  let bytes;
-  if (raw) {
-    bytes = Uint8Array.fromBase64
-      ? Uint8Array.fromBase64(raw)
-      : Uint8Array.from(atob(raw), (c) => c.charCodeAt(0));
-  } else {
-    const response = await fetch('./' + name + '.bin');
-    if (!response.ok)
-      throw new Error('Map download failed (' + response.status + '). Please reload.');
-    bytes = new Uint8Array(await response.arrayBuffer());
-  }
-  const data = JSON.parse(strFromU8(gunzipSync(bytes)));
-  indexAffiliations(data);
-  data.region = null;
-  return data;
-}
 function uncropped({ parts, coarse, rows }) {
   return { parts, coarse, rows, region: null };
 }
 async function start() {
   setup();
   const initial = readSettings();
-  const data = await readProjection(
-    Object.hasOwn(projections, initial?.projection) ? initial.projection : 'earth',
-  );
+  const { data, warning } = await openingMap(initial?.projection);
   const source = uncropped(data);
   let selected = null,
     isolated = false,
@@ -74,24 +46,29 @@ async function start() {
     scene,
     peer = null,
     comparing = false;
-  const prefs = preferences(data, initial, (s) => {
-    // Opting out takes effect even if a new projection is still downloading.
-    if (!s.rememberSettings) saveSettings(s);
+  const prefs = preferences(data, initial, async (s) => {
+    // Opting out still takes effect if a new map cannot be downloaded.
+    if (!s.rememberSettings) {
+      settings.rememberSettings = false;
+      saveSettings(s);
+    }
     if (s.projection === data.projection) return applySettings(s);
-    // Let the browser paint feedback before decoding and triangulating.
-    $('progress').textContent = 'Drawing ' + projections[s.projection] + '…';
+    const label = projections[s.projection];
+    $('progress').textContent = 'Drawing ' + label + '…';
     $('loading').hidden = false;
-    requestAnimationFrame(() =>
-      setTimeout(async () => {
-        try {
-          applySettings(s, await readProjection(s.projection));
-          $('loading').hidden = true;
-        } catch (error) {
-          $('progress').textContent = 'Could not change projection. ' + error.message;
-          console.error(error);
-        }
-      }, 0),
-    );
+    $('atlas').inert = true;
+    try {
+      await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 0)));
+      const next = await readProjection(s.projection);
+      applySettings(s, next);
+    } catch (error) {
+      throw new Error(
+        'Could not open ' + label + '. ' + error.message + ' Try again or choose another map.',
+      );
+    } finally {
+      $('loading').hidden = true;
+      $('atlas').inert = false;
+    }
   });
   function persist() {
     if (!settings.rememberSettings) return;
@@ -105,9 +82,9 @@ async function start() {
       JSON.stringify(s.groups) !== JSON.stringify(settings.groups);
     const preserveScale = s.aggregate === settings.aggregate;
     settings = s;
-    persist();
     if (!switched && !regroup) {
       focus(preserveScale);
+      persist();
       return;
     }
     if (switched) {
@@ -137,6 +114,7 @@ async function start() {
       isolate(peer);
     }
     focus();
+    persist();
   }
   let settings = prefs.saved,
     cat = catalogue(data, settings);
@@ -865,6 +843,7 @@ async function start() {
   };
   document.addEventListener('keydown', (e) => {
     if (
+      $('atlas').inert ||
       document.querySelector('dialog[open]') ||
       e.target.matches('input,select,textarea') ||
       e.ctrlKey ||
@@ -896,6 +875,10 @@ async function start() {
   });
   for (const id of ['stage', 'mapBox', 'plot']) observer.observe($(id));
   $('loading').hidden = true;
+  if (warning) {
+    prefs.open(null);
+    $('settingsError').textContent = warning;
+  }
 }
 requestAnimationFrame(() =>
   setTimeout(async () => {

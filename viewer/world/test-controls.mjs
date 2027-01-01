@@ -7,6 +7,39 @@ import { bounds, displayLength, unitSize, exportRows } from './sizing.js';
 import { bridgeBoxes, footprint } from './bridges.js';
 import { unzipSync, strFromU8 } from 'fflate';
 
+// Matching reverse edges in pairs alone would accept a duplicated shell.
+const tetra = {
+  xyz: [0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1],
+  faces: [0, 1, 2, 0, 3, 1, 0, 2, 3, 1, 3, 2],
+};
+check(tetra);
+for (const faces of [
+  tetra.faces.concat(tetra.faces),
+  tetra.faces.slice(3),
+  [0, 2, 1, ...tetra.faces.slice(3)],
+  [0, 0, 2],
+  [-1, 1, 2],
+  [1.5, 1, 2],
+  [0, 1, 4],
+  [0, 1],
+])
+  assert.throws(() => check({ ...tetra, faces }));
+assert.throws(() => check({ ...tetra, xyz: [Infinity, ...tetra.xyz.slice(1)] }));
+assert.throws(() => physical(tetra, Infinity, 1));
+assert.throws(() => physical(tetra, 1, 0));
+const shared = [-10, -10, 20];
+const earlier = physical(tetra, 2, 0.5, shared, true);
+const later = physical(
+  { ...tetra, xyz: tetra.xyz.map((v, i) => (i % 3 === 2 ? v + 8 : v)) },
+  2,
+  0.5,
+  shared,
+  true,
+);
+assert.deepEqual([...earlier.v.slice(0, 3)], [5, 5, 10]);
+assert.deepEqual([...later.v.slice(0, 3)], [5, 5, 6]);
+assert.deepEqual(earlier.faces.slice(0, 3), [0, 2, 1]);
+
 const api = await Module();
 api.setup();
 const rectangle = (a, b, c, d) => [[a, b, c, b, c, d, a, d]];

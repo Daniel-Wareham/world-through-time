@@ -6,7 +6,8 @@ export const home = 'Home states';
 export function branches(group) {
   const family = empires[group.preset];
   if (family) return [[home, family.home], ...family.sections];
-  return group.preset === 'China' ? chinaSections : [];
+  // Editors append draft-only sections to the returned list.
+  return group.preset === 'China' ? [...chinaSections] : [];
 }
 
 export function branchName(group, section) {

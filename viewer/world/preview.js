@@ -1,15 +1,16 @@
 import { bridgeBoxes } from './bridges.js';
-import { exportRows, jobData, displayLength } from './sizing.js';
+import { exportRows, displayLength } from './sizing.js';
+import { jobData, runJob } from './jobs.js';
 import { $ } from './ui.js';
 
 // Keep one routing job per selection and date window. A slider change
 // needs only new bar dimensions, never another full solid union.
 export function bridgePreview(data) {
-  let worker, cache, world, current, url;
+  let cancelJob, cache, world, current;
   const status = $('bridgeStatus');
   function clear() {
-    worker?.terminate();
-    worker = null;
+    cancelJob?.();
+    cancelJob = null;
     cache = null;
     world?.bridges([]);
     status.textContent = '';
@@ -32,7 +33,7 @@ export function bridgePreview(data) {
     current = options;
     world = scene;
     if (!options || !scene) {
-      if (worker) clear();
+      if (cancelJob) clear();
       else {
         world?.bridges([]);
         status.textContent = '';
@@ -56,26 +57,19 @@ export function bridgePreview(data) {
       status.textContent = 'Preview failed. ' + message;
     };
     try {
-      url ??= URL.createObjectURL(new Blob([$('worker').textContent], { type: 'text/javascript' }));
-      const job = new Worker(url);
-      worker = job;
       status.textContent = 'Finding bridges…';
-      job.onerror = (e) => {
-        if (worker === job) fail(e.message);
-      };
-      job.onmessage = ({ data: r }) => {
-        if (worker !== job) return;
-        if (r.error) return fail(r.error);
-        if (r.progress) {
-          status.textContent = r.progress;
-          return;
-        }
-        job.terminate();
-        worker = null;
-        cache.paths = r.paths;
-        paint();
-      };
-      job.postMessage({ ...jobData(data, rows, $('wasm').textContent), preview: true });
+      cancelJob = runJob(
+        { ...jobData(data, rows), preview: true },
+        {
+          fail,
+          progress: (text) => (status.textContent = text),
+          done({ paths }) {
+            cancelJob = null;
+            cache.paths = paths;
+            paint();
+          },
+        },
+      );
     } catch (e) {
       fail(e.message);
     }

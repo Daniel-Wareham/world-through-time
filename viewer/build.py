@@ -6,6 +6,7 @@ import gzip
 import hashlib
 import json
 import subprocess
+import sys
 import urllib.request
 from pathlib import Path
 
@@ -16,6 +17,9 @@ import trimesh
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
+sys.path.insert(0, str(ROOT))
+from atlas import tick
+
 LAND = ROOT / "data/ne_50m_land.geojson"
 SOURCE = "https://raw.githubusercontent.com/nvkelso/natural-earth-vector/v5.1.2/geojson/ne_50m_land.geojson"
 DIGEST = "e874b27a51d146452be360cafb3cc50c86001074a67d534113e6534682f9826b"
@@ -32,10 +36,6 @@ def coastline():
     if not LAND.exists():
         LAND.write_bytes(raw)
     return shapely.from_geojson(raw)
-
-
-def tick(year):
-    return year + int(year < 0)
 
 
 def areas(mesh, heights):
@@ -92,6 +92,19 @@ def map_data(land, meta):
     return rings
 
 
+def cutting_heights(lo, hi, step, info, height):
+    """Bias cuts on the caps inwards, leaving years outside the solid empty."""
+    heights = np.arange(lo, hi + 1, dtype=float) * step - info["global_offset_mm"][2]
+    if lo == hi:
+        heights[0] += step / 2
+    eps = min(0.0001, step * 0.001)
+    inset = min(2 * info["tolerance_mm"] + eps, step * 0.1, height / 2)
+    # A sub-range can start or end in a gap, or small components may be filtered.
+    near_mesh = (heights >= -inset) & (heights <= height + inset)
+    heights[near_mesh] = np.clip(heights[near_mesh] + eps, inset, height - inset)
+    return heights
+
+
 def pack(prefix, land, label):
     meta = json.loads(prefix.with_suffix(".json").read_text())
     mesh = trimesh.load_mesh(prefix.with_suffix(".stl"))
@@ -104,16 +117,9 @@ def pack(prefix, land, label):
     records = meta["records"]
     lo, hi = tick(frames[0]["start"]), tick(frames[-1]["end"])
     settings = meta["settings"]
-    heights = (
-        np.arange(lo, hi + 1) * settings["mm_per_year"]
-        - meta["mesh"]["global_offset_mm"][2]
+    heights = cutting_heights(
+        lo, hi, settings["mm_per_year"], meta["mesh"], mesh.extents[2]
     )
-    if lo == hi:
-        heights[0] += settings["mm_per_year"] / 2
-    # Sample just inside both caps. A small bias keeps the cut away from rings of coplanar vertices.
-    eps = min(0.0001, settings["mm_per_year"] * 0.001)
-    inset = min(2 * meta["mesh"]["tolerance_mm"] + eps, settings["mm_per_year"] * 0.1)
-    heights = np.clip(heights + eps, inset, mesh.extents[2] - inset)
     curve = areas(mesh, heights) * settings["km_per_mm"] ** 2
     # Keep the exact float32 STL coordinates and topology. Delta encoding helps gzip.
     xyz = mesh.vertices.astype("<f4").T.copy()

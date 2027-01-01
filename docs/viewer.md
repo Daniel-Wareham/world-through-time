@@ -81,6 +81,8 @@ The [preset definitions](../viewer/world/empires.js) are editable interpretation
 
 **Settings → Map projection** shows a preview of each map. Choose one to read how it affects the geography. **Apply settings** updates the world, year map, isolated histories, bridge preview and downloads together. Switching projection clears any rectangular crop because its coordinates belong to the old map. It retains the year limits and selection. For a side-by-side print, use the same projection for both files.
 
+If a map download fails, the current map stays in place. Retry with **Apply settings** or choose another projection. If a saved projection is unavailable when you return, the viewer tries Equal Earth and opens Settings so you can choose again.
+
 **North Pole** and **South Pole** use Lambert azimuthal equal-area projections on the WGS84 ellipsoid. The chosen pole sits at the centre. Land area is preserved across the disc, while shapes stretch around the rim. The map covers the whole world, so you can change projection without losing a selected country.
 
 To compare Arctic territories, choose **North Pole**, apply the settings, select **Russia** and use **Compare** to add **Canada**. Set the year to AD 2024 and choose **View from above**. For just that year's outlines, set both dates in **View limits** to AD 2024. The source record for the Russian Federation ends at 180° longitude and omits the part of Chukotka beyond that meridian. The viewer retains the supplied boundary.

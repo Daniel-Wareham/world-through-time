@@ -33,14 +33,27 @@ python -m http.server 8000 --bind 127.0.0.1 --directory build/site
 
 For interface changes, rerun `python viewer/world/build.py`. It reuses the compressed projection files. Rerun preparation when the data or example dates change. Use `python viewer/world/prepare.py pacific` to regenerate just the Pacific projection.
 
+## Where to make changes
+
+| Task | Start here |
+|---|---|
+| Change the source dates, region shapes or projection data | [prepare.py](../viewer/world/prepare.py) creates the map archives. Bump `VERSION` when the archive format changes and rebuild all projections. |
+| Change how histories combine | [empires.js](../viewer/world/empires.js) defines affiliations, [hierarchy.js](../viewer/world/hierarchy.js) resolves subgroup choices and [groups.js](../viewer/world/groups.js) builds the catalogue. The Python generator reads [groups.toml](../groups.toml) separately. |
+| Update settings or the main view | [settings.js](../viewer/world/settings.js) manages drafts and persistence. [main.js](../viewer/world/main.js) applies them to the current view. Both viewers share [years.js](../viewer/years.js). |
+| Change browser exports | [jobs.js](../viewer/world/jobs.js) manages background jobs for crops, previews and downloads. [worker.js](../viewer/world/worker.js) runs the geometry code. [encode.js](../viewer/world/encode.js) writes STL and 3MF. |
+
 ## Test the viewer and exports
 
+After building, run the routine checks from the repository root.
+
 ```sh
-node viewer/world/test-controls.mjs
-node viewer/world/test-gestures.mjs
-node viewer/world/test-projections.mjs
-node viewer/world/test-empires.mjs
-node viewer/world/test-hierarchy.mjs
+python -m unittest
+npm --prefix viewer test
+```
+
+The JavaScript suite covers dates, settings, group membership, gestures, map loading, worker cancellation and representative meshes. Run these longer checks after changes to the geometry or data.
+
+```sh
 node viewer/world/test.mjs
 node viewer/world/check-groups.mjs
 ```
@@ -54,5 +67,7 @@ To check one name, use `node viewer/world/test.mjs '^Ming Dynasty$'`. The option
 To save both formats for the presets, pass an existing output directory to `check-groups.mjs`. An optional second argument sets bridge thickness in millimetres, for example `node viewer/world/check-groups.mjs build 1.2`.
 
 ## Publish to GitHub Pages
+
+Before publishing, open the local site and the standalone file. Try a projection change, a custom date range and a bridged mesh download. Check that cancelling a group edit leaves the selection unchanged and that reloading with **Remember settings** off restores defaults.
 
 Source lives on `main`. Publish the **contents** of `build/site/` at the root of the `gh-pages` branch. Include `.nojekyll`, `index.html` and all seven `.bin` files.

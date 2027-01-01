@@ -24,9 +24,23 @@ class Settings:
     min_volume: float = 1  # cubic millimetres
     crs: str = "EPSG:8857"  # Equal Earth
 
+    def validate(self, tolerance=0):
+        scales = (self.cell_km, self.km_per_mm, self.mm_per_year)
+        thresholds = (self.smooth_years, self.transition, self.stem_mm, self.min_volume, tolerance)
+        if any(not math.isfinite(n) or n <= 0 for n in scales) or any(
+            not math.isfinite(n) or n < 0 for n in thresholds
+        ):
+            raise ValueError(
+                "Scales must be finite and positive, thresholds finite and non-negative"
+            )
+
+
+MAX_CELLS = 480_000_000
+
 
 class Grid:
     def __init__(self, rows, settings):
+        settings.validate()
         self.settings = settings
         project = pyproj.Transformer.from_crs(4326, settings.crs, always_xy=True)
         if (
@@ -39,11 +53,19 @@ class Grid:
             for _, g in rows
         ]
         step = settings.cell_km * 1000
-        xmin, ymin, xmax, ymax = shapely.total_bounds(self.shapes) / step
+        bounds = shapely.total_bounds(self.shapes) / step
+        if not np.isfinite(bounds).all():
+            raise ValueError("Empty geometry or invalid projection bounds")
+        xmin, ymin, xmax, ymax = bounds
         self.pitch = settings.cell_km / settings.km_per_mm
         margin = 5 + math.ceil(settings.stem_mm / (2 * self.pitch))
-        self.x = np.arange(math.floor(xmin) - margin, math.ceil(xmax) + margin + 1)
-        self.y = np.arange(math.floor(ymin) - margin, math.ceil(ymax) + margin + 1)
+        x0, x1 = math.floor(xmin) - margin, math.ceil(xmax) + margin + 1
+        y0, y1 = math.floor(ymin) - margin, math.ceil(ymax) + margin + 1
+        # At least one real layer and two guard planes must fit, even for a single year.
+        if (x1 - x0) * (y1 - y0) * 3 > MAX_CELLS:
+            raise ValueError("Map grid too large. Increase --cell-km.")
+        self.x = np.arange(x0, x1)
+        self.y = np.arange(y0, y1)
         self.step = step
 
     def field(self, indices):
@@ -79,8 +101,10 @@ def schedule(frames, width):
     anchors = []
     for i, frame in enumerate(frames):
         middle = (frame.first + frame.last) / 2
-        left = max(0, (width - 1) / 2) if i else 0
-        right = max(0, (width - 1) / 2) if i + 1 < len(frames) else 0
+        # Never extend a transition through a period with no recorded territory.
+        half = max(0, (width - 1) / 2) if frame.indices else 0
+        left = half if i and frames[i - 1].indices else 0
+        right = half if i + 1 < len(frames) and frames[i + 1].indices else 0
         a, b = min(frame.first + left, middle), max(frame.last - right, middle)
         anchors.append((a, i))
         if b > a:
@@ -121,7 +145,7 @@ def sample(grid, frames):
     weights = weights[retain]
     z = np.r_[-1, t[retain] - times[0], n]
     dims = (len(z), len(grid.y), len(grid.x))
-    if math.prod(dims) > 480_000_000:
+    if math.prod(dims) > MAX_CELLS:
         raise ValueError(f"Grid {dims} is too large. Increase --cell-km or narrow the dates.")
     field = np.zeros(dims, dtype=np.float32)
     for i, frame in enumerate(frames):

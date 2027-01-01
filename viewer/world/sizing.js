@@ -38,8 +38,3 @@ export function exportRows(item, a, b) {
     .filter((r) => r[2] >= a && r[1] <= b)
     .map((r) => [r[0], Math.max(r[1], a), Math.min(r[2], b), r[3]]);
 }
-export function jobData(data, rows, wasm) {
-  const parts = {};
-  for (const r of rows) for (const id of r[3]) parts[id] = data.parts[id];
-  return { rows, parts, wasm: Uint8Array.from(atob(wasm), (c) => c.charCodeAt(0)) };
-}

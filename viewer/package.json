@@ -2,6 +2,9 @@
   "name": "empire-viewer",
   "private": true,
   "type": "module",
+  "scripts": {
+    "test": "cd .. && node --test --test-concurrency=1 viewer/world/test-*.mjs"
+  },
   "dependencies": {
     "earcut": "3.3.0",
     "fflate": "0.8.4",

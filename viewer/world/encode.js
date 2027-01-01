@@ -1,12 +1,20 @@
 import { zipSync, strToU8 } from 'fflate';
-export function physical(mesh, km, rate, origin = mesh.lo, down = false) {
+export function physical(mesh, km, rate, origin, down = false) {
   const { xyz, faces } = mesh;
+  if (!(km > 0 && rate > 0 && Number.isFinite(km) && Number.isFinite(rate)))
+    throw new Error('Invalid print scale');
+  // In comparisons, both exports use the same anchor. A standalone mesh
+  // always rests on the bed, including when time runs downwards.
+  const [x, y, z] = origin ?? [mesh.lo[0], mesh.lo[1], down ? mesh.hi[2] : mesh.lo[2]];
+  const dz = down ? -rate : rate;
   const v = new Float32Array(xyz.length);
-  for (let i = 0; i < v.length; i++)
-    v[i] = (xyz[i] - origin[i % 3]) * (i % 3 === 2 ? rate : 1 / km);
+  for (let i = 0; i < v.length; i += 3) {
+    v[i] = (xyz[i] - x) / km;
+    v[i + 1] = (xyz[i + 1] - y) / km;
+    v[i + 2] = (xyz[i + 2] - z) * dz;
+  }
+  if (!v.every(Number.isFinite)) throw new Error('Print dimensions out of range');
   if (!down) return { v, faces };
-  const top = origin === mesh.lo ? mesh.hi[2] : origin[2];
-  for (let i = 2; i < v.length; i += 3) v[i] = (top - xyz[i]) * rate;
   const flipped = faces.slice();
   for (let i = 0; i < faces.length; i += 3) {
     flipped[i + 1] = faces[i + 2];

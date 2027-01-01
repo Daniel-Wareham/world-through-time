@@ -52,7 +52,9 @@ python generate.py rome-both --end 476
 python generate.py "Roman Republic" --start -250 --end -100 --km-per-mm 25 --mm-per-year 0.4
 ```
 
-A name selects an exact Cliopatria POLITY. A key in [groups.toml](../groups.toml) selects an editable list. The group uses the first and last available dates unless overridden. Common years are combined geographically. Missing years are empty. Use `--groups another.toml` for a different interpretation. Groupings are editorial choices. Ming–Qing demonstrates a pair of dynasties, with the dataset's own transition between 1644 and 1645. Add further named members to extend the history. Check the catalog for parallel or competing states before combining them. Disjoint territories or gaps can naturally give multiple solids.
+Use negative years for BC and positive years for AD. The year after `-1` is `1`.
+
+A name selects an exact Cliopatria POLITY. A key in [groups.toml](../groups.toml) selects an editable list. The group uses the first and last available dates unless overridden. Common years are combined geographically. Years with no active record stay empty, even when smoothing is enabled. Use `--groups another.toml` for a different interpretation. Groupings are editorial choices. Ming–Qing demonstrates a pair of dynasties, with the dataset's own transition between 1644 and 1645. Add further named members to extend the history. Check the catalog for parallel or competing states before combining them. Disjoint territories or gaps can naturally give multiple solids.
 
 | Setting | Default | Effect |
 |---|---:|---|
@@ -134,6 +136,6 @@ The builder pairs each input with the corresponding `--compare` entry. The first
 
 [atlas.py](../atlas.py) resolves inclusive dates and preserves record IDs. [solid.py](../solid.py) projects the geometry, repairs invalid polygons and unions simultaneous territories. It samples each cell at four locations and computes a signed distance to the border. Blending these fields allows islands to appear or vanish without pairing up polygon vertices. The default holds long records steady except near transitions. The optional time filter applies to annual interpolation weights. The extra annual positions are estimates. Narrow channels and small islands may disappear at grid resolution.
 
-Marching cubes extracts a closed surface, with caps at the first and last dates. Manifold simplifies it before [generate.py](../generate.py) writes and reloads both formats. The models use the same projected grid. Add each JSON `mesh.global_offset_mm` to its local XYZ coordinates to place it in the common frame, whose Z origin is 1 BC. When comparing builds, keep the projection, grid, horizontal and vertical scales identical.
+Marching cubes extracts a closed surface, with caps at the first and last dates. Manifold simplifies it before [generate.py](../generate.py) writes and reloads both formats. Both models and their JSON metadata are staged together so a validation failure leaves previous files in place. The models use the same projected grid. Add each JSON `mesh.global_offset_mm` to its local XYZ coordinates to place it in the common frame, whose Z origin is 1 BC. When comparing builds, keep the projection, grid, horizontal and vertical scales identical.
 
 **Exact physical interlocking is future work.** Independent masks can overlap or leave gaps. A multi-empire build will need a shared assignment of territory at each date, a single interface for each pair of neighbours, and print clearance. The optional widened stem also changes the original footprint.
