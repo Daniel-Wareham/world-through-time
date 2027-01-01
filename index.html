@@ -29,9 +29,14 @@
 }
 body {
   margin: 0;
+}
+/* Keep nodes added to the body by browser extensions out of the atlas grid. */
+#atlas {
+  height: 100vh;
   height: 100dvh;
   min-height: 630px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 70px minmax(0, 1fr) 137px;
 }
 header,
@@ -818,7 +823,7 @@ input:not([type='range'], [type='checkbox'], [type='radio']),
   z-index: 12;
 }
 @media (max-height: 820px) and (min-width: 761px) {
-  body {
+  #atlas {
     grid-template-rows: 59px minmax(0, 1fr) 112px;
   }
   #plot {
@@ -841,9 +846,10 @@ input:not([type='range'], [type='checkbox'], [type='radio']),
   }
 }
 @media (max-width: 760px) {
-  body {
+  #atlas {
     height: auto;
     display: block;
+    min-height: 100vh;
     min-height: 100dvh;
   }
   header {
@@ -1678,6 +1684,7 @@ input:not([type='range'], [type='checkbox'], [type='radio']),
 </style>
 </head>
 <body>
+<div id="atlas">
 <header>
  <svg class="brand" viewBox="0 0 42 42" aria-hidden="true"><path fill="#184947" d="M1 28l20 11 20-11-20-11Z"/><path fill="#50817c" d="M1 21l20 11 20-11-20-11Z"/><path fill="#c27446" d="M1 14l20 11 20-11L21 3Z"/><path d="M8 14Q21 23 34 14Q21 5 8 14M14 10l14 8m-14 0 14-8" fill="none" stroke="#ffe2b7" stroke-width="1.1"/></svg>
  <h1>World through time</h1>
@@ -1753,6 +1760,7 @@ input:not([type='range'], [type='checkbox'], [type='radio']),
   <div id="plot"><canvas id="curve"></canvas><i id="pin"></i><input id="timeline" autocomplete="off" aria-label="Timeline year" type="range"></div><div id="ticks"></div>
  </div>
 </footer>
+</div>
 <dialog id="limits">
  <form id="limitsForm">
   <div class="row"><h2>View limits</h2><button type="button" data-dismiss data-icon="close" title="Cancel"></button></div>
