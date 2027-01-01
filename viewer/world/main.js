@@ -1,3 +1,4 @@
+import { setupTour } from './tour.js';
 import { phonePanels } from './mobile.js';
 import { home } from './hierarchy.js';
 
@@ -875,6 +876,7 @@ async function start() {
   });
   for (const id of ['stage', 'mapBox', 'plot']) observer.observe($(id));
   $('loading').hidden = true;
+  setupTour(!!scene, !warning);
   if (warning) {
     prefs.open(null);
     $('settingsError').textContent = warning;

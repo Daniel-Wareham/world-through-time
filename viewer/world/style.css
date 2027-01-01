@@ -218,7 +218,7 @@ canvas:active {
 #maptools button,
 #scope button,
 #clear,
-[data-dismiss],
+[data-dismiss][data-icon],
 #prev,
 #next {
   width: 35px;
@@ -1779,3 +1779,59 @@ input:not([type='range'], [type='checkbox'], [type='radio']),
   #atlas { min-height: 246px; grid-template-rows: 40px minmax(0, 1fr) auto; }
   #ruler { display: none; }
 }
+
+/* The tour floats in the dialog layer without moving any atlas controls. */
+#tour {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+#tour::backdrop { background: transparent; }
+#tourSpot {
+  position: absolute;
+  border-radius: 12px;
+  outline: 3px solid #f8ce8e;
+  box-shadow: 0 0 0 100vmax #0b2727a1;
+  pointer-events: none;
+}
+#tourCard {
+  position: absolute;
+  width: min(316px, 100% - 20px);
+  max-height: calc(100% - 20px);
+  overflow: auto;
+  padding: 21px;
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: 0 10px 34px #09232240;
+}
+#tourStep { color: var(--rust); }
+#tourSteps { display: flex; gap: 4px; }
+#tourSteps i { width: 15px; height: 4px; border-radius: 2px; background: var(--line); }
+#tourSteps .filled { background: var(--rust); }
+#tourTitle { margin: 13px 0 7px; }
+#tourText { margin: 0 0 16px; color: #415a57; }
+#tourCard button { min-height: 42px; padding: 0 10px; white-space: nowrap; flex-shrink: 0; }
+#tourSkip { margin-left: -6px; color: #536762; }
+#tourNext { flex-direction: row-reverse; gap: 5px; min-width: 84px; }
+#tourStart { margin-top: 10px; }
+@media (max-height: 500px) {
+  #tourCard { width: min(270px, 100% - 20px); padding: 14px; }
+  #tourTitle { font-size: 22px; margin-top: 8px; }
+  #tourText { margin-bottom: 8px; font-size: 13px; }
+  #tourCard .row { gap: 2px; }
+}
+@media (min-width: 540px) and (max-width: 620px) and (max-height: 500px) {
+  #tourCard { width: 248px; }
+  #tourCard button { padding: 0 6px; }
+}
+
+body:has(#tour[open]) { overflow: hidden; }

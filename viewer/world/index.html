@@ -196,8 +196,25 @@
  <div class="row"><label class="field">From<input id="from" required></label><label class="field">To<input id="to" required></label></div><p id="dateError" class="error"></p>
  <div class="row end"><button type="button" data-dismiss>Cancel</button><button class="solid">Set range</button></div></form>
 </dialog>
+<dialog id="tour" aria-labelledby="tourTitle" aria-describedby="tourText">
+ <div id="tourSpot" aria-hidden="true"></div>
+ <div id="tourCard">
+  <div aria-live="polite" aria-atomic="true">
+   <div class="row"><span class="eyebrow" id="tourStep"></span><div id="tourSteps" aria-hidden="true"></div></div>
+   <h2 id="tourTitle"></h2>
+   <p id="tourText"></p>
+  </div>
+  <div class="row">
+   <button id="tourSkip" data-dismiss>Skip tour</button>
+   <div class="spacer"></div>
+   <button id="tourBack">Back</button>
+   <button id="tourNext" class="solid" autofocus><span></span></button>
+  </div>
+ </div>
+</dialog>
 <dialog id="about">
  <div class="row"><h2>Reading the atlas</h2><button data-dismiss data-icon="close" title="Close"></button></div>
+ <button class="line" id="tourStart" data-icon="map">Take the quick tour</button>
  <p>Time runs upwards by default. Set the height of a century with the slider or type a value. Changing views resets the scale to Auto. Change print units in Settings. View limits crops the map and years together or separately. The plane cuts the model at the end of the selected year. Click the year to type a date. Arrow keys step through years, and Space plays the timeline. Drag to orbit, right-drag to pan, and scroll or pinch to zoom.</p>
  <p class="phoneHelp">On a phone, switch between Map and Search beneath the model or beside it in landscape. Tap a territory to open Details. Pinch to zoom either view. Tap the date to jump to a year.</p>
  <p>Pick a territory on the map, sculpture or list. Choose Compare and select a second history to isolate the pair. Click the second name to switch the download target. Search includes all years. Isolate frames its entire history and adjusts the vertical scale. Each European empire starts with all its listed territories grouped. In Settings, open Political groupings to give regions or periods their own meshes, edit individual records or separate Eastern and Western Rome. Dates show the first and last records and can include gaps. Groupings are editable interpretations.</p>

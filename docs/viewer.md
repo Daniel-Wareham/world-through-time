@@ -4,6 +4,8 @@
 
 Open the viewer in a browser with WebGL 2. The website fetches one projection at a time. The standalone build embeds all seven projections and works offline, including mesh exports. The opening slice is AD 1913. **Full history** shows the entire solid while keeping the selected year's map beside it.
 
+A short tour highlights the controls when you first open the atlas in a tab. Choose **Next** or **Back**, or use the arrow keys. **Skip tour** and **Esc** close it. Replay it from **About → Take the quick tour**. On phones, tap the ⓘ button to open **About**.
+
 ![World through time at AD 1913](../build/world-preview.png)
 
 [Political groupings](#political-groupings) · [Map projections](#map-projections) · [3D printing](#printing-a-history) · [Coverage and accuracy](#coverage-and-print-geometry)
