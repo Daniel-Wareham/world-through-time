@@ -37,6 +37,7 @@ For interface changes, rerun `python viewer/world/build.py`. It reuses the compr
 
 ```sh
 node viewer/world/test-controls.mjs
+node viewer/world/test-gestures.mjs
 node viewer/world/test-projections.mjs
 node viewer/world/test-empires.mjs
 node viewer/world/test-hierarchy.mjs

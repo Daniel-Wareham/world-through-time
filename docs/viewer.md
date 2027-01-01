@@ -16,6 +16,12 @@ To keep your preferences in this browser, turn on **Remember settings** at the t
 
 Turn the switch off and choose **Apply settings** to remove saved preferences. You can keep working with your current choices until you reload.
 
+## On a phone
+
+Use **Map** and **Search** below the 3D model. In landscape they sit beside it. Tap a territory or search result to open **Details**, where you can isolate, compare or download a history. Tap **Map** to check its borders without losing the selection.
+
+Drag to turn the model or pan the flat map. Pinch to zoom either view. The camera button opens zoom, overhead view and reset controls. Tap the date to enter a year, drag along the timeline to move the slice or open **Years** to change the range.
+
 ## Moving through time
 
 **Explore** by dragging the 3D model to orbit, right-dragging to pan and scrolling to zoom. Drag the orange handle, vertical ruler or timeline to move the cut. Click the displayed date to enter a year such as `264 BC`. Use the arrow keys for single years, Shift plus an arrow for decades and Space for playback.

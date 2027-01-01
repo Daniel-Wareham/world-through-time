@@ -1,3 +1,4 @@
+import { gestures } from './gestures.js';
 import { bounds } from './sizing.js';
 import { $ } from './ui.js';
 
@@ -47,6 +48,7 @@ export function atlasMap(data, select) {
     active,
     pair;
   function fit() {
+    if (!canvas.clientWidth || !canvas.clientHeight) return;
     if (selected || pair) {
       const current =
         pair && active.size === 2 ? [...active.values()].flatMap((v) => v.rows) : null;
@@ -73,6 +75,7 @@ export function atlasMap(data, select) {
     draw();
   }
   function draw() {
+    if (!canvas.clientWidth || !canvas.clientHeight) return;
     const { w, h, c } = size(canvas);
     c.save();
     c.translate(w / 2, h / 2);
@@ -132,7 +135,11 @@ export function atlasMap(data, select) {
     return picked;
   }
   function zoom(f, x = canvas.clientWidth / 2, y = canvas.clientHeight / 2) {
-    const s = Math.min(5000, Math.max(canvas.clientWidth / (4 * data.extent[0]), scale * f));
+    const minScale = Math.min(
+      canvas.clientWidth / (4 * data.extent[0]),
+      canvas.clientHeight / (4 * data.extent[1]),
+    );
+    const s = Math.min(5000, Math.max(minScale, scale * f));
     center[0] += (x - canvas.clientWidth / 2) * (1 / scale - 1 / s);
     center[1] -= (y - canvas.clientHeight / 2) * (1 / scale - 1 / s);
     scale = s;
@@ -145,33 +152,26 @@ export function atlasMap(data, select) {
     e.preventDefault();
     zoom(Math.exp(-Math.sign(e.deltaY) * 0.2), e.offsetX, e.offsetY);
   };
-  let drag;
-  canvas.onpointerdown = (e) => {
-    canvas.setPointerCapture(e.pointerId);
-    tip.hidden = true;
-    drag = [e.offsetX, e.offsetY, ...center];
-  };
+  gestures(
+    canvas,
+    (e) => select(hit(e.offsetX, e.offsetY)),
+    (from, to) => {
+      center[0] -= (to.x - from.x) / scale;
+      center[1] += (to.y - from.y) / scale;
+      zoom(to.distance / from.distance, to.x, to.y);
+    },
+  );
+  canvas.onpointerdown = canvas.onpointerleave = () => (tip.hidden = true);
   canvas.onpointermove = (e) => {
-    if (drag) {
-      center = [drag[2] - (e.offsetX - drag[0]) / scale, drag[3] + (e.offsetY - drag[1]) / scale];
-      draw();
-    } else {
-      const p = hit(e.offsetX, e.offsetY);
-      canvas.style.cursor = p ? 'pointer' : 'grab';
-      tip.hidden = !p;
-      if (p) {
-        tip.textContent = p.name;
-        tip.style.left = Math.min(innerWidth - 220, e.clientX + 10) + 'px';
-        tip.style.top = e.clientY + 13 + 'px';
-      }
+    if (e.buttons || e.pointerType === 'touch') return;
+    const p = hit(e.offsetX, e.offsetY);
+    canvas.style.cursor = p ? 'pointer' : 'grab';
+    tip.hidden = !p;
+    if (p) {
+      tip.textContent = p.name;
+      tip.style.left = Math.min(innerWidth - 220, e.clientX + 10) + 'px';
+      tip.style.top = e.clientY + 13 + 'px';
     }
-  };
-  canvas.onpointerleave = () => (tip.hidden = true);
-  canvas.onpointercancel = () => (drag = null);
-  canvas.onpointerup = (e) => {
-    if (drag && Math.hypot(e.offsetX - drag[0], e.offsetY - drag[1]) < 5)
-      select(hit(e.offsetX, e.offsetY));
-    drag = null;
   };
   return {
     fit,

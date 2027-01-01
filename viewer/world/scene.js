@@ -1,3 +1,4 @@
+import { gestures } from './gestures.js';
 import { footprint } from './bridges.js';
 import { bounds } from './sizing.js';
 import * as T from 'three';
@@ -293,6 +294,7 @@ export function createWorld(canvas, handle, data, onPick) {
   function resize() {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
+    if (!w || !h) return;
     renderer.setSize(w, h, false);
     const mobile = w < 600,
       dx = box[3] - box[0],
@@ -433,12 +435,7 @@ export function createWorld(canvas, handle, data, onPick) {
     controls.update();
     draw();
   }
-  let down;
-  canvas.addEventListener('pointerdown', (e) => {
-    down = e.button === 0 ? [e.clientX, e.clientY] : null;
-  });
-  canvas.addEventListener('pointerup', (e) => {
-    if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  gestures(canvas, (e) => {
     const d = renderer.getPixelRatio(),
       pixel = new Uint8Array(4);
     const old = sheet.visible;

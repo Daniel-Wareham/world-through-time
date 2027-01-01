@@ -15,17 +15,17 @@
  <span class="dates">3400 BC &nbsp;–&nbsp; AD 2024</span>
  <span class="dates" id="projectionName"></span>
  <div class="spacer"></div>
- <button id="settings" class="line" data-icon="settings">Settings</button>
- <button id="help" data-icon="info" title="About this atlas"><span>About</span></button>
+ <button id="settings" class="line" data-icon="settings" aria-label="Settings"><span>Settings</span></button>
+ <button id="help" aria-label="About this atlas" data-icon="info" title="About this atlas"><span>About</span></button>
 </header>
 <main>
  <section id="stage" aria-label="3D historical territories">
-  <canvas id="space" aria-label="Drag to orbit, scroll to zoom, click a territory to select"></canvas>
+  <canvas id="space" aria-label="Drag to orbit, pinch or scroll to zoom, tap a territory to select"></canvas>
   <div class="switch" id="modes">
    <button data-icon="layers" id="cut" aria-pressed="true">Slice</button>
    <button data-icon="cube" id="whole" aria-pressed="false">Full history</button>
   </div>
-  <button id="limitButton" class="switch" data-icon="fit" title="Limit the map and years">View limits</button>
+  <button id="limitButton" class="switch" data-icon="fit" title="Limit the map and years" aria-label="View limits"><span>View limits</span></button>
   <div class="switch" id="axisBar">
    <label for="height">Time scale</label>
    <input type="range" id="height" autocomplete="off" min="0.01" max="100" step="any" aria-label="Time scale">
@@ -34,6 +34,7 @@
    <button id="reverse" title="Reverse vertical time direction" aria-pressed="false">Time ↑</button>
   </div>
   <div id="scope" hidden><span></span><button id="unfocus" data-icon="close" title="Return to world"></button></div>
+  <button id="camera" class="switch" data-icon="camera" aria-controls="tools" aria-expanded="false" aria-label="Camera controls"></button>
   <div id="tools" class="switch">
    <button id="zin" data-icon="plus" title="Zoom in"></button>
    <button id="zout" data-icon="minus" title="Zoom out"></button>
@@ -48,8 +49,13 @@
   <p class="hint" id="hint">Drag to rotate &nbsp; · &nbsp; Scroll to zoom &nbsp; · &nbsp; Select any territory</p>
   <div id="fallback" hidden>3D needs WebGL 2. The map, timeline and downloads are available below.</div>
  </section>
- <aside>
-  <div class="row yearrow">
+ <aside id="inspector" data-panel="map">
+  <div id="panels" role="group" aria-label="Explore histories">
+   <button data-panel="map" data-icon="map" aria-controls="mapBox" aria-pressed="true">Map</button>
+   <button data-panel="search" data-icon="search" aria-controls="search results" aria-pressed="false">Search</button>
+   <button data-panel="details" data-icon="layers" aria-controls="selection" aria-pressed="false" hidden>Details</button>
+  </div>
+  <div class="row yearrow" id="yearControls">
     <div><div class="eyebrow">Selected year</div><button id="date" title="Enter a year"></button>
      <form id="jump" hidden><input id="year" aria-label="Year such as 44 BC" autocomplete="off" required><button class="solid">Go</button></form>
     </div>
@@ -70,8 +76,8 @@
    </div>
    <div class="row actions"><button class="line" id="isolate" data-icon="fit">Isolate</button><button class="solid" id="download" data-icon="download">Download mesh</button></div>
   </div>
-  <div id="explore" class="row"><div class="eyebrow" id="count"></div><button id="all"></button></div>
-  <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="Find any empire or nation" aria-label="Search all years" autocomplete="off"></label>
+  <div id="explore" class="row"><button id="cancelCompare" hidden>Cancel comparison</button><div class="eyebrow" id="count"></div><button id="all"></button></div>
+  <label class="search"><span data-icon="search"></span><input id="search" type="search" enterkeyhint="search" placeholder="Empire or nation" aria-label="Search all years" autocomplete="off"></label>
   <div id="results" tabindex="0" aria-label="Polities"></div>
  </aside>
 </main>
@@ -79,9 +85,9 @@
  <div id="playback"><button id="play" data-icon="play" title="Play timeline"></button><button id="speed" class="line" title="Playback speed">1×</button></div>
  <div id="timelineBox">
   <div class="row"><div class="eyebrow" id="measure">Mapped polities over time</div>
-   <select id="range" autocomplete="off" aria-label="Timeline range"><option value="all">All years</option><option value="ancient">3400 BC – AD 500</option><option value="middle">AD 500 – 1500</option><option value="recent">AD 1500 – 2024</option><option value="modern">AD 1800 – 2024</option><option value="custom">Custom dates…</option></select>
+   <div class="years"><span aria-hidden="true">Years</span><select id="range" autocomplete="off" aria-label="Timeline range"><option value="all">All years</option><option value="ancient">3400 BC – AD 500</option><option value="middle">AD 500 – 1500</option><option value="recent">AD 1500 – 2024</option><option value="modern">AD 1800 – 2024</option><option value="custom">Custom dates…</option></select></div>
   </div>
-  <div id="plot"><canvas id="curve"></canvas><i id="pin"></i><input id="timeline" autocomplete="off" aria-label="Timeline year" type="range"></div><div id="ticks"></div>
+  <div id="plot"><canvas id="curve"></canvas><i id="pin"></i><input id="timeline" aria-describedby="measure" autocomplete="off" aria-label="Timeline year" type="range"></div><div id="ticks"></div>
  </div>
 </footer>
 </div>
@@ -90,7 +96,7 @@
   <div class="row"><h2>View limits</h2><button type="button" data-dismiss data-icon="close" title="Cancel"></button></div>
   <fieldset id="limitBody">
    <div class="row"><h3>Map area</h3><button type="button" id="areaClear">Whole map</button></div>
-   <small>Drag a rectangle to crop the map. Scroll or zoom to your selection to refine it.</small>
+   <small>Drag a rectangle to crop the map. Use Zoom to selection to refine the crop.</small>
    <div id="areaBox"><canvas id="areaMap" aria-label="Draw the area to keep"></canvas></div>
    <div class="row"><small id="areaValue"></small><button class="line" type="button" id="areaZoom">Zoom to selection</button></div>
    <div class="row"><h3>Years</h3><button type="button" id="allDates">All years</button></div>
@@ -193,6 +199,7 @@
 <dialog id="about">
  <div class="row"><h2>Reading the atlas</h2><button data-dismiss data-icon="close" title="Close"></button></div>
  <p>Time runs upwards by default. Set the height of a century with the slider or type a value. Changing views resets the scale to Auto. Change print units in Settings. View limits crops the map and years together or separately. The plane cuts the model at the end of the selected year. Click the year to type a date. Arrow keys step through years, and Space plays the timeline. Drag to orbit, right-drag to pan, and scroll or pinch to zoom.</p>
+ <p class="phoneHelp">On a phone, switch between Map and Search beneath the model or beside it in landscape. Tap a territory to open Details. Pinch to zoom either view. Tap the date to jump to a year.</p>
  <p>Pick a territory on the map, sculpture or list. Choose Compare and select a second history to isolate the pair. Click the second name to switch the download target. Search includes all years. Isolate frames its entire history and adjusts the vertical scale. Each European empire starts with all its listed territories grouped. In Settings, open Political groupings to give regions or periods their own meshes, edit individual records or separate Eastern and Western Rome. Dates show the first and last records and can include gaps. Groupings are editable interpretations.</p>
  <p>Choose a map preview in Settings. North Pole and South Pole use Lambert azimuthal equal-area maps. Shapes are most accurate near the chosen pole and stretch along the outer rim. Pacific-centred Plate Carrée cuts at Greenwich. Interrupted sinusoidal divides the map into six lobes. Pieces on opposite sides of a cut remain separate, like islands. Optional bridges can span long distances. Web Mercator stops near 85° north and south.</p>
  <p>Turn on Island bridges to isolate the selection and see its connecting bars in gold. The slice reveals bars as time passes. In Download mesh, select Preview in 3D to try a different thickness, period or scale. Gold is a preview colour only.</p>

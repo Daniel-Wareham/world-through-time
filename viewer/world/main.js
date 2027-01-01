@@ -1,3 +1,4 @@
+import { phonePanels } from './mobile.js';
 import { home } from './hierarchy.js';
 import { indexAffiliations } from './empires.js';
 import { bridgePreview } from './preview.js';
@@ -148,6 +149,7 @@ async function start() {
   }
   for (let i = 1; i < changes.length; i++) changes[i] += changes[i - 1];
   let drawnAt;
+  const panels = phonePanels();
   const map = atlasMap(data, select);
   const updateBridges = bridgePreview(data);
   let reference,
@@ -327,9 +329,7 @@ async function start() {
   function list() {
     const q = normalize($('search').value),
       out = $('results');
-    $('search').placeholder = comparing
-      ? 'Search for a second history'
-      : 'Find any empire or nation';
+    $('search').placeholder = comparing ? 'Find a second history' : 'Empire or nation';
     const entries =
       q || all
         ? cat.entries.filter((e) => (!comparing || e !== selected) && (!q || e.index.includes(q)))
@@ -423,6 +423,7 @@ async function start() {
   }
   function plot() {
     const { w, h, c } = size($('curve'));
+    if (!w || !h) return;
     const count = hi - lo + 1,
       max = Math.max(1, ...curve.subarray(lo - first, hi - first + 1));
     c.beginPath();
@@ -490,6 +491,7 @@ async function start() {
     $('whole').setAttribute('aria-pressed', !cut);
     $('cut').setAttribute('aria-pressed', cut);
     $('selection').hidden = !selected;
+    panels.update(selected, comparing);
     if (selected) {
       $('chosen').textContent = selected.name;
       $('selection').querySelector('i').style.background = selected.colour;
@@ -615,6 +617,7 @@ async function start() {
     setRange(lo, hi);
   }
   function select(item) {
+    if (item) panels.show('details');
     if (comparing && item && item !== selected) {
       comparing = false;
       all = false;
@@ -665,8 +668,8 @@ async function start() {
     all = comparing;
     $('search').value = '';
     render();
-    if (comparing) $('search').focus();
   };
+  $('cancelCompare').onclick = () => $('compare').click();
   $('swap').onclick = () => {
     [selected, peer] = [peer, selected];
     resetScale();
@@ -744,6 +747,7 @@ async function start() {
     $('jump').hidden = false;
     $('year').setCustomValidity('');
     $('year').value = date(t);
+    $('year').focus();
     $('year').select();
   };
   function closeJump() {

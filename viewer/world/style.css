@@ -303,6 +303,7 @@ canvas:active {
   box-shadow: 0 0 0 3px #eab07c;
 }
 #handle {
+  touch-action: none;
   position: absolute;
   transform: translate(-50%, -50%);
   background: #fffefa;
@@ -838,133 +839,6 @@ input:not([type='range'], [type='checkbox'], [type='radio']),
     padding: 5px 0 8px;
   }
 }
-@media (max-width: 760px) {
-  #atlas {
-    height: auto;
-    display: block;
-    min-height: 100vh;
-    min-height: 100dvh;
-  }
-  header {
-    padding: 0 13px;
-    height: 57px;
-    gap: 7px;
-  }
-  h1 {
-    font-size: clamp(18px, 5.3vw, 26px);
-  }
-  .brand {
-    width: 28px;
-  }
-  .dates,
-  #help span,
-  .hint {
-    display: none;
-  }
-  header button {
-    padding: 0 7px;
-    font-size: 12px;
-    gap: 4px;
-  }
-  main {
-    display: block;
-  }
-  #stage {
-    height: 45dvh;
-    min-height: 313px;
-  }
-  #modes {
-    left: 10px;
-    top: 10px;
-    padding: 2px;
-  }
-  #modes button {
-    font-size: 12px;
-    padding: 0 9px;
-    min-height: 30px;
-  }
-  #tools {
-    right: 9px;
-    top: 10px;
-    padding: 2px;
-  }
-  #tools button {
-    min-height: 29px;
-    width: 29px;
-  }
-  #ruler {
-    left: 7px;
-    top: 23%;
-    bottom: 6%;
-    font-size: 10px;
-  }
-  #scope {
-    top: 52px;
-    left: 10px;
-  }
-  aside {
-    overflow: visible;
-    border: none;
-    padding: 10px 15px;
-  }
-  .yearrow {
-    margin-bottom: 7px;
-  }
-  #date {
-    font-size: 30px;
-  }
-  #mapBox {
-    height: clamp(155px, 47vw, 235px);
-  }
-  #selection {
-    order: -1;
-  }
-  #results {
-    flex: none;
-    height: 270px;
-  }
-  footer {
-    position: sticky;
-    bottom: 0;
-    background: var(--paper);
-    gap: 12px;
-    padding: 8px 14px;
-    z-index: 3;
-  }
-  #playback {
-    flex-direction: column;
-    gap: 4px;
-  }
-  #play {
-    width: 37px;
-    height: 37px;
-  }
-  #speed {
-    width: 40px;
-    min-height: 24px;
-  }
-  #measure {
-    font-size: 9px;
-    letter-spacing: 0.04em;
-  }
-  #range {
-    font-size: 11px;
-    max-width: 50%;
-  }
-  #plot {
-    height: 35px;
-  }
-  dialog {
-    padding: 17px;
-  }
-  dialog button {
-    font-size: 12px;
-    padding: 0 8px;
-  }
-  #height {
-    width: 75px;
-  }
-}
 #compare,
 #swap {
   font-size: 12px;
@@ -1092,40 +966,6 @@ input:not([type='range'], [type='checkbox'], [type='radio']),
     right: 7px;
   }
 }
-@media (max-width: 760px) {
-  #limitButton {
-    left: 207px;
-    top: 10px;
-    min-height: 36px;
-    font-size: 12px;
-    padding: 0 9px;
-  }
-  #limitButton svg {
-    display: none;
-  }
-  #axisBar {
-    bottom: 6px;
-    padding: 2px 4px 2px 9px;
-    gap: 4px;
-    font-size: 12px;
-  }
-  #axisBar button {
-    min-height: 29px;
-  }
-  #height {
-    width: 24vw;
-  }
-  #ruler {
-    bottom: 15%;
-  }
-}
-@media (max-width: 345px) {
-  #limitButton {
-    left: 195px;
-    width: 58px;
-    line-height: 1.1;
-  }
-}
 #factor::-webkit-inner-spin-button,
 #factor::-webkit-outer-spin-button {
   appearance: none;
@@ -1191,7 +1031,7 @@ input:not([type='range'], [type='checkbox'], [type='radio']),
 #units {
   flex-shrink: 0;
 }
-@media (min-width: 761px) and (max-width: 1040px), (max-width: 560px) {
+@media (min-width: 761px) and (max-width: 1040px) {
   #axisBar label[for='height'] {
     display: none;
   }
@@ -1216,18 +1056,6 @@ input:not([type='range'], [type='checkbox'], [type='radio']),
     padding: 0 4px;
   }
 }
-@media (max-width: 355px) {
-  #axisBar #height {
-    width: 45px;
-  }
-  #axisBar #factor {
-    width: 58px;
-  }
-  #axisBar {
-    gap: 3px;
-  }
-}
-
 /* Political groupings */
 #settingsTabs {
   justify-content: flex-start;
@@ -1673,4 +1501,281 @@ input:not([type='range'], [type='checkbox'], [type='radio']),
   #groupModes button {font-size:11px;}
   #groupSummary {font-size:11.5px;}
   #groupHint {font-size:11.5px;}
+}
+
+.years > span, #panels, #camera, #cancelCompare, .phoneHelp {
+  display: none;
+}
+
+/* Phone layout. Keep the model and time controls in view while browsing. */
+@media (max-width: 760px), (max-width: 1000px) and (max-height: 500px) {
+  #atlas {
+    min-height: 560px;
+    grid-template-areas: 'header' 'scene' 'panel' 'timeline';
+    grid-template-rows: 48px minmax(210px, 1fr) clamp(205px, 34dvh, 355px) auto;
+  }
+  header {
+    grid-area: header;
+    height: 100%;
+    padding: 0 10px;
+    gap: 7px;
+  }
+  h1 { font-size: clamp(18px, 5.3vw, 24px); }
+  .brand { width: 26px; }
+  .dates, #help span, .hint, .yearrow .eyebrow, #measure, #axisBar label[for=height] {
+    display: none;
+  }
+  header button { font-size: 12px; padding: 0 8px; gap: 5px; min-height: 38px; }
+  #help { width: 36px; padding: 0; }
+  main { display: contents; }
+  #stage { grid-area: scene; }
+  #modes, #limitButton, #camera {
+    top: 8px;
+    padding: 2px;
+    min-height: 40px;
+    font-size: 12px;
+  }
+  #modes { left: 8px; }
+  #modes button { min-height: 34px; font-size: 12px; gap: 5px; padding: 0 8px; }
+  #limitButton { left: auto; right: 54px; padding: 0 10px; }
+  #limitButton svg { display: none; }
+  #camera { display: flex; right: 8px; width: 40px; }
+  #camera[aria-expanded=true] { background: var(--teal); color: white; }
+  #camera[aria-expanded=false] + #tools { display: none; }
+  #tools { top: 53px; right: 8px; flex-direction: row; z-index: 3; padding: 2px; }
+  #tools button, #maptools button { width: 38px; min-height: 37px; }
+  #tools :nth-child(3) { border-top: none; border-left: 1px solid var(--line); }
+  #scope { top: 52px; left: 8px; padding-left: 8px; max-width: 78%; font-size: 12px; }
+  #scope button { width: 34px; min-height: 32px; }
+  #handle { width: 32px; height: 42px; }
+  #ruler { left: 8px; top: 58px; bottom: 60px; font-size: 10px; }
+  #stage:has(#scope:not([hidden])) #ruler { top: 96px; }
+  #mark span { padding: 3px 4px; }
+  #axisBar {
+    bottom: 7px;
+    width: min(430px, 100% - 16px);
+    padding: 3px 5px;
+    gap: 4px;
+    font-size: 12px;
+  }
+  #axisBar #height { flex: 1; min-width: 36px; width: 0; height: 36px; margin: 0; }
+  #axisBar #factor { width: 74px; padding: 6px 2px; font-size: 14px; }
+  #axisBar #factor:focus { font-size: 16px; width: 78px; }
+  #axisBar button { font-size: 12px; min-height: 36px; padding: 0 6px; }
+  #axisBar #reverse { min-width: 56px; }
+  aside {
+    grid-area: panel;
+    min-width: 0;
+    padding: 0 12px 8px;
+    border: 0;
+    overflow: hidden;
+  }
+  #panels {
+    display: flex;
+    gap: 4px;
+    flex: none;
+    margin-bottom: 7px;
+    border-bottom: 1px solid var(--line);
+  }
+  #panels button {
+    flex: 1;
+    border-radius: 0;
+    border-bottom: 3px solid transparent;
+    min-height: 42px;
+    gap: 6px;
+    color: var(--muted);
+  }
+  #panels [aria-pressed=true] { border-color: var(--teal); color: var(--teal); }
+  #inspector:not([data-panel=map]) #mapBox,
+  #inspector:not([data-panel=details]) #selection,
+  #inspector:not([data-panel=search]) :is(#explore, .search, #results) {
+    display: none;
+  }
+  #mapBox { flex: 1; min-height: 0; }
+  #maptools { padding: 1px; bottom: 4px; right: 4px; }
+  #selection { min-height: 0; overflow: auto; padding: 0; border: 0; }
+  #selection .actions { position: sticky; bottom: 0; padding-top: 4px; background: var(--paper); }
+  #chosen { font-size: 21px; }
+  #description { margin-bottom: 3px; white-space: normal; }
+  #bridgePanel { margin: 0 0 5px; }
+  #bridgePanel label { min-height: 38px; }
+  #selection button, #results button { min-height: 42px; }
+  .actions button { padding: 0 6px; }
+  #inspector[data-panel=search] {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) auto;
+    grid-template-rows: auto auto minmax(0,1fr);
+    column-gap: 6px;
+  }
+  #panels, #results { grid-column: 1 / -1; }
+  #explore { margin: 0; grid-column: 2; grid-row: 2; }
+  #count { display: none; }
+  #all { min-height: 40px; }
+  #cancelCompare { display: flex; padding: 0; color: var(--rust); }
+  #explore:has(#cancelCompare:not([hidden])) #all { display: none; }
+  #cancelCompare { max-width: 84px; line-height: 1.2; }
+  .search { margin: 0; flex: none; }
+  .search #search { font-size: 16px; padding: 9px 0; }
+  #results { min-height: 0; padding: 0; }
+  #results small { max-width: 46%; }
+
+  footer {
+    grid-area: timeline;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 0 4px;
+    padding: 3px 12px max(5px, env(safe-area-inset-bottom));
+  }
+  #timelineBox, .yearrow > .row { display: contents; }
+  #playback { gap: 3px; }
+  #play, #speed, #prev, #next { width: 36px; min-height: 38px; padding: 0; }
+  #play { width: 38px; height: 38px; }
+  #play svg { width: 19px; height: 19px; }
+  .yearrow { min-height: 42px; justify-content: center; gap: 3px; margin: 0; }
+  #prev { order: -1; }
+  #prev, #next { border: none; background: transparent; }
+  #date { min-height: 41px; font-size: 21px; white-space: nowrap; gap: 2px; }
+  #date:after { margin: 5px 0 0; width: 9px; height: 9px; }
+  .years {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 77px;
+    height: 38px;
+    border: 1px solid #d3d9d2;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 550;
+  }
+  .years:focus-within { outline: 2px solid var(--rust); }
+  .years > span { display: flex; align-items: center; gap: 10px; }
+  .years > span::after {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border: solid currentColor;
+    border-width: 0 1px 1px 0;
+    transform: translateY(-2px) rotate(45deg);
+  }
+  #range { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 16px; }
+  footer:has(#jump:not([hidden])) .yearrow { grid-column: 1 / -1; }
+  footer:has(#jump:not([hidden])) :is(#playback, #timelineBox > .row) { display: none; }
+  #plot, #ticks { grid-column: 1 / -1; }
+  #plot { margin: 3px 0; height: 32px; }
+  #ticks { font-size: 10px; height: 14px; }
+  #timeline, #height, #vertical { touch-action: none; }
+  .phoneHelp { display: block; }
+  dialog { padding: 15px; max-width: calc(100vw - 16px); }
+  dialog :is(input:not([type=radio], [type=checkbox]), .field select),
+  #directory #groupSearch { font-size: 16px; }
+  #options { width: min(672px, 97vw); }
+  #settingsForm .end, #limits .end, #export .end {
+    position: sticky;
+    bottom: -15px;
+    padding: 8px 0;
+    background: var(--paper);
+    z-index: 1;
+  }
+  #groupHint { padding-bottom: 5px; }
+  #groups button, #groupModes button, .branchModes button { min-height: 36px; }
+  #settingsContent { max-height: calc(92dvh - 202px); }
+  #dimensions { font-size: 20px; }
+  #limits .end { flex-wrap: wrap; gap: 5px; }
+  #limits .end button { padding: 0 7px; }
+  #atlas:is([data-keyboard=year], [data-keyboard=factor]) {
+    height: var(--visible);
+    grid-template-areas: 'scene' 'timeline';
+    grid-template-columns: 100%;
+    grid-template-rows: minmax(0, 1fr) auto;
+    min-height: 0;
+  }
+  #atlas:is([data-keyboard=year], [data-keyboard=factor]) :is(aside, header) { display: none; }
+  #atlas[data-keyboard=search]:has(#inspector[data-panel=search]) {
+    height: var(--visible);
+    min-height: 0;
+    grid-template-areas: 'panel';
+    grid-template-columns: 100%;
+    grid-template-rows: 100%;
+  }
+  #atlas[data-keyboard=search]:has(#inspector[data-panel=search]) :is(header, #stage, footer) { display: none; }
+}
+
+@media (max-width: 365px) {
+  header { gap: 4px; padding: 0 6px; }
+  #settings span { display: none; }
+  #settings { width: 39px; }
+  header button { padding: 0 6px; }
+  #modes button { padding: 0 7px; }
+  #modes svg, #date:after { display: none; }
+  #axisBar { gap: 3px; padding-inline: 3px; font-size: 11px; }
+  #axisBar #factor { width: 64px; font-size: 13px; }
+  #axisBar button { padding: 0 4px; }
+  #date { font-size: 18px; }
+  #prev, #next { width: 30px; }
+  footer { padding-inline: 8px; gap: 0 1px; }
+  #panels button { padding: 0; }
+  #settingsForm .end button { padding-inline: 3px; }
+  #options { padding: 12px; }
+  #settingsForm .remember { gap: 4px; }
+  #settingsForm h2 { font-size: 19px; }
+}
+@media (min-width: 540px) and (max-width: 1000px) and (max-height: 500px) {
+  #atlas {
+    min-height: 320px;
+    grid-template-areas: 'header header' 'scene panel' 'scene timeline';
+    grid-template-columns: minmax(0, 1fr) clamp(306px, 39vw, 390px);
+    grid-template-rows: 44px minmax(0, 1fr) auto;
+  }
+  #axisBar { width: min(410px, 100% - 8px); font-size: 11px; gap: 3px; }
+  #axisBar #factor { width: 65px; font-size: 13px; }
+  #modes svg, #date:after { display: none; }
+  #prev, #next { width: 29px; }
+  footer { padding-inline: 9px; }
+  #date { font-size: 18px; }
+  .years { width: 71px; }
+  #panels button { padding: 0 4px; }
+}
+
+@media (min-width: 540px) and (max-width: 620px) and (max-height: 500px) {
+  #atlas { grid-template-columns: minmax(0, 1fr) 282px; }
+  #limitButton { width: 40px; }
+  #limitButton span { display: none; }
+  #timeUnit { white-space: normal; width: 40px; text-align: center; font-size: 10px; }
+  #axisBar { padding-inline: 2px; gap: 2px; }
+  #limitButton svg { display: block; }
+  #inspector { padding-inline: 6px; }
+  #axisBar #height { min-width: 22px; }
+  #axisBar:focus-within #height:has(+ #factor:focus) { display: none; }
+  #axisBar #factor { width: 62px; }
+  #axisBar button { padding: 0 4px; }
+  footer { gap: 0 1px; padding-inline: 9px; }
+  .years { width: 61px; }
+  .years > span { gap: 5px; }
+  #date { font-size: 17px; }
+  #prev, #next { width: 25px; }
+}
+@media (max-height: 360px) and (min-width: 540px) and (max-width: 1000px) {
+  #panels button { min-height: 36px; }
+  #panels { margin-bottom: 2px; }
+  #selection button, #bridgePanel label { min-height: 33px; }
+  #selection .actions { position: static; }
+  #inspector { padding-bottom: 3px; }
+  #plot { height: 27px; }
+}
+
+/* Small displays with browser toolbars expanded. */
+@media (max-width: 539px) and (max-height: 559px) {
+  #atlas {
+    min-height: 450px;
+    grid-template-rows: 42px minmax(160px, 1fr) 34dvh auto;
+  }
+  #panels { margin-bottom: 2px; }
+  #panels button { min-height: 34px; }
+  #selection .actions { position: static; }
+  #plot { height: 25px; }
+  #scope, #ruler { display: none; }
+}
+@media (min-width: 540px) and (max-width: 1000px) and (max-height: 319px) {
+  #atlas { min-height: 246px; grid-template-rows: 40px minmax(0, 1fr) auto; }
+  #ruler { display: none; }
 }
